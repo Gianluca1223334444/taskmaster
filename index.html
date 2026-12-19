@@ -138,3 +138,145 @@
   let xp=0, mission=null, focusTaskId=null, focusSeconds=25*60, focusRemaining=25*60, focusRunning=false, focusInterval=null, commandIndex=0;
 
   function dateKey(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return `${y}-${m}-${d}`;}
+    function safeDate(value){if(!value)return null;const p=value.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]);}
+  function formatDate(value){if(!value)return "Sem prazo";return safeDate(value).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});}
+  function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function showToast(message){$("toast").textContent=message;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);}
+  function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(tasks));localStorage.setItem(XP_KEY,String(xp));localStorage.setItem(MISSION_KEY,JSON.stringify(mission));render();}
+  function load(){
+    try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");tasks=Array.isArray(saved)?saved:[];}catch{tasks=[];}
+    tasks=tasks.map(t=>({...t,stage:t.stage||(t.done?"done":"todo"),createdAt:t.createdAt||Date.now()}));
+    xp=Math.max(0,Number(localStorage.getItem(XP_KEY)||0));
+    try{mission=JSON.parse(localStorage.getItem(MISSION_KEY)||"null");}catch{mission=null;}
+    if(localStorage.getItem(THEME_KEY)==="dark")document.body.classList.add("dark");
+    updateThemeButton();
+    $("todayLabel").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});
+    const h=new Date().getHours();$("welcomeText").textContent=h<12?"Bom dia! Organize suas ideias e faça acontecer.":h<18?"Boa tarde! Um passo de cada vez.":"Boa noite! Que tal organizar o próximo dia?";
+    render();
+  }
+  function updateThemeButton(){const dark=document.body.classList.contains("dark");$("themeIcon").textContent=dark?"☀":"☾";$("themeText").textContent=dark?"Modo claro":"Modo escuro";}
+  function setView(view,category=null){
+    currentView=view;selectedCategory=category;
+    document.querySelectorAll(".view").forEach(el=>el.classList.remove("active-view"));
+    $(view+"View").classList.add("active-view");
+    document.querySelectorAll(".nav-item").forEach(el=>el.classList.remove("active"));
+    const nav=document.querySelector(`[data-view="${view}"]`);if(nav)nav.classList.add("active");
+    if(category){const c=document.querySelector(`[data-category="${category}"]`);if(c)c.classList.add("active");}
+    $("pageName").textContent=category||viewNames[view];$("sidebar").classList.remove("open");
+    render();window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function priorityLabel(p){return ({high:"Alta",medium:"Média",low:"Baixa"}[p]||"Média");}
+  function taskHTML(t){
+    const overdue=!t.done&&t.date&&t.date<dateKey(new Date());
+    return `<article class="task-row ${t.done?"is-done":""}"><button class="check-task ${t.done?"checked":""}" data-action="toggle" data-id="${t.id}" aria-label="Concluir tarefa">${t.done?"✓":""}</button><div class="task-main"><strong>${escapeHTML(t.title)}</strong>${t.description?`<p>${escapeHTML(t.description)}</p>`:""}<div class="task-meta"><span class="category-pill"><i style="background:${categoryColors[t.category]||categoryColors.Outros}"></i>${escapeHTML(t.category)}</span><span class="priority-pill ${t.priority}">${priorityLabel(t.priority)}</span>${t.date?`<span class="date-pill ${overdue?"overdue":""}">◷ ${formatDate(t.date)}${overdue?" · Atrasada":""}</span>`:""}</div></div><div class="task-actions"><button class="mini-action" data-action="edit" data-id="${t.id}" title="Editar">✎</button><button class="mini-action delete-action" data-action="delete" data-id="${t.id}" title="Excluir">×</button></div></article>`;
+  }
+  function emptyHTML(title,desc){return `<div class="empty-state"><div class="empty-icon">✓</div><strong>${title}</strong><p>${desc}</p></div>`;}
+  function sortTasks(list){return [...list].sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;if(!a.date&&!b.date)return b.createdAt-a.createdAt;if(!a.date)return 1;if(!b.date)return -1;return a.date.localeCompare(b.date);});}
+  function renderDashboard(){
+    const total=tasks.length,done=tasks.filter(t=>t.done).length,pending=total-done,overdue=tasks.filter(t=>!t.done&&t.date&&t.date<dateKey(new Date())).length,percent=total?Math.round(done/total*100):0;
+    $("totalStat").textContent=total;$("doneStat").textContent=done;$("pendingStat").textContent=pending;$("overdueStat").textContent=overdue;$("navCount").textContent=pending;
+    $("progressPercent").textContent=percent+"%";$("progressRing").style.background=`conic-gradient(var(--green) ${percent*3.6}deg,var(--ring-bg) 0deg)`;$("progressDone").textContent=done;$("progressPending").textContent=pending;
+    $("progressMessage").textContent=total?(percent===100?"Incrível! Você concluiu tudo!":percent>=50?"Você está no caminho certo. Continue assim!":"Cada tarefa concluída é um avanço."):"Adicione sua primeira tarefa para começar!";
+    $("categorySummary").innerHTML=categories.map(cat=>{const count=tasks.filter(t=>t.category===cat).length,width=total?count/total*100:0;return `<div class="category-stat"><div class="category-stat-top"><span><i class="category-dot" style="background:${categoryColors[cat]}"></i>${cat}</span><strong>${count}</strong></div><div class="category-track"><span style="width:${width}%;background:${categoryColors[cat]}"></span></div></div>`;}).join("");
+    const upcoming=sortTasks(tasks.filter(t=>!t.done)).slice(0,5);$("upcomingTasks").innerHTML=upcoming.length?upcoming.map(taskHTML).join(""):emptyHTML("Tudo em dia!","Adicione uma tarefa para começar a se organizar.");
+    const insight=getInsights();$("dashboardInsight").textContent=insight.headline;$("dashboardInsightText").textContent=insight.detail;
+  }
+  function renderAllTasks(){
+    const query=$("searchInput").value.trim().toLowerCase(),status=$("statusFilter").value,priority=$("priorityFilter").value;
+    const filtered=tasks.filter(t=>(!selectedCategory||t.category===selectedCategory)&&(!query||(t.title+" "+t.description+" "+t.category).toLowerCase().includes(query))&&(status==="all"||(status==="done"?t.done:!t.done))&&(priority==="all"||t.priority===priority));
+    $("taskResultsLabel").textContent=selectedCategory||"Todas as tarefas";$("taskResultsCount").textContent=`${filtered.length} ${filtered.length===1?"tarefa":"tarefas"}`;$("allTasks").innerHTML=filtered.length?sortTasks(filtered).map(taskHTML).join(""):emptyHTML("Nenhuma tarefa encontrada","Tente mudar os filtros ou crie uma nova tarefa.");
+  }
+  function renderCalendar(){
+    const y=calendarDate.getFullYear(),m=calendarDate.getMonth();$("monthTitle").textContent=calendarDate.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+    const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();let html="";
+    for(let i=0;i<42;i++){let day,date,outside=false;if(i<first){day=prevDays-first+i+1;date=new Date(y,m-1,day);outside=true;}else if(i>=first+days){day=i-first-days+1;date=new Date(y,m+1,day);outside=true;}else{day=i-first+1;date=new Date(y,m,day);}const key=dateKey(date),dayTasks=tasks.filter(t=>t.date===key);html+=`<button class="calendar-day ${outside?"outside":""} ${key===dateKey(new Date())?"is-today":""} ${key===selectedDate?"selected":""}" data-day="${key}"><span>${day}</span><div class="calendar-dots">${dayTasks.slice(0,3).map(t=>`<i style="background:${t.done?"var(--green)":categoryColors[t.category]}"></i>`).join("")}</div>${dayTasks.length?`<small>${dayTasks.length}</small>`:""}</button>`;}
+    $("calendarDays").innerHTML=html;renderSelectedDate();
+  }
+  function renderSelectedDate(){ $("selectedDateTitle").textContent=safeDate(selectedDate).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});const list=sortTasks(tasks.filter(t=>t.date===selectedDate));$("selectedDateTasks").innerHTML=list.length?list.map(taskHTML).join(""):emptyHTML("Dia livre","Nenhuma tarefa cadastrada para esta data.");}
+  function getInsights(){
+    const pending=tasks.filter(t=>!t.done),overdue=pending.filter(t=>t.date&&t.date<dateKey(new Date())),high=pending.filter(t=>t.priority==="high"),soon=pending.filter(t=>t.date&&t.date>=dateKey(new Date())&&t.date<=dateKey(new Date(Date.now()+2*86400000)));
+    let headline="Seu próximo passo começa com uma tarefa.",detail="Adicione tarefas e prazos para receber sugestões mais úteis.";
+    if(!tasks.length)return {headline,detail};
+    if(overdue.length){headline=`Você tem ${overdue.length} tarefa${overdue.length>1?"s":""} atrasada${overdue.length>1?"s":""}.`;detail="Vale revisar os prazos e escolher uma delas para resolver primeiro.";}
+    else if(high.length){headline=`Você tem ${high.length} tarefa${high.length>1?"s":" "} de alta prioridade pendente${high.length>1?"s":""}.`;detail="Comece pela tarefa de maior prioridade, se ela for viável agora.";}
+    else if(soon.length){headline=`${soon.length} tarefa${soon.length>1?"s têm":" tarefa tem"} prazo nos próximos dois dias.`;detail="Reserve um espaço na agenda para evitar correria de última hora.";}
+    else if(!pending.length){headline="Tudo concluído. Excelente trabalho!";detail="Você pode revisar sua semana ou planejar a próxima missão.";}
+    else{headline="Sua lista está sob controle.";detail="Escolha uma tarefa pequena para manter o ritmo.";}
+    return {headline,detail,overdue,high,soon,pending};
+  }
+  function renderInsights(){
+    const i=getInsights(),pending=tasks.filter(t=>!t.done),due=pending.filter(t=>t.date&&t.date<=dateKey(new Date(Date.now()+3*86400000))),byCategory=categories.map(c=>({c,n:pending.filter(t=>t.category===c).length})).sort((a,b)=>b.n-a.n);
+    const cards=[["Pendências",pending.length,"Tarefas ainda não concluídas","blue"],["Atrasadas",i.overdue?.length||0,"Precisam de revisão","red"],["Alta prioridade",i.high?.length||0,"Exigem atenção especial","orange"],["Próximos prazos",due.length,"Até os próximos três dias","green"]];
+    $("insightGrid").innerHTML=cards.map(c=>`<article class="stat-card"><div class="stat-top"><span>${c[0]}</span><span class="stat-icon ${c[3]}">✦</span></div><div class="stat-number">${c[1]}</div><div class="stat-foot">${c[2]}</div></article>`).join("");
+    let suggestion=sortTasks(pending).find(t=>t.priority==="high")||sortTasks(pending)[0];
+    $("nextStep").innerHTML=`<div class="next-step-icon">✦</div><div><strong>${escapeHTML(i.headline)}</strong><p>${escapeHTML(i.detail)}</p>${suggestion?`<div class="recommended-task"><span>PRÓXIMA SUGESTÃO</span><b>${escapeHTML(suggestion.title)}</b><button class="text-btn" data-action="focus-task" data-id="${suggestion.id}">Focar nesta tarefa →</button></div>`:""}</div>`;
+    $("refreshInsights").textContent="↻ Atualizar análise";
+  }
+  function renderFocus(){
+    const pending=sortTasks(tasks.filter(t=>!t.done));$("focusTaskList").innerHTML=pending.length?pending.map(t=>`<button class="focus-task-choice ${t.id===focusTaskId?"chosen":""}" data-focus-id="${t.id}"><span class="focus-choice-dot"></span><span><b>${escapeHTML(t.title)}</b><small>${escapeHTML(t.category)} · ${priorityLabel(t.priority)}</small></span></button>`).join(""):emptyHTML("Sem tarefas pendentes","Crie uma tarefa para começar.");
+    const t=tasks.find(x=>x.id===focusTaskId);$("focusTaskName").textContent=t?t.title:"Escolha uma tarefa para começar";$("focusTaskDescription").textContent=t?(t.description||"Uma coisa de cada vez. Você consegue."):"Uma coisa de cada vez. Você consegue.";
+    updateFocusClock();
+  }
+  function updateFocusClock(){const min=Math.floor(focusRemaining/60),sec=focusRemaining%60;$("focusClock").textContent=`${String(min).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;$("focusProgressBar").style.width=((focusSeconds-focusRemaining)/focusSeconds*100)+"%";$("focusStart").textContent=focusRunning?"Ⅱ Pausar":"▶ "+(focusRemaining===focusSeconds?"Iniciar foco":"Continuar");}
+  function stopFocus(){focusRunning=false;clearInterval(focusInterval);focusInterval=null;updateFocusClock();}
+  function renderMission(){
+    const active=mission&&Array.isArray(mission.taskIds)?mission.taskIds.map(id=>tasks.find(t=>t.id===id)).filter(Boolean):[];
+    const done=active.filter(t=>t.done).length,pct=active.length?Math.round(done/active.length*100):0;
+    $("missionName").textContent=mission?.name||"Nenhuma missão ativa";$("missionDescription").textContent=mission?.description||"Crie uma missão para agrupar suas próximas tarefas.";$("missionPercent").textContent=pct+"%";$("missionCount").textContent=active.length+" ETAPAS";$("missionTasks").innerHTML=active.length?active.map(taskHTML).join(""):emptyHTML("Sua próxima conquista começa aqui","Crie uma missão e transforme tarefas em etapas.");
+  }
+  function renderKanban(){
+    const stages={todo:tasks.filter(t=>!t.done&&(t.stage||"todo")==="todo"),doing:tasks.filter(t=>!t.done&&t.stage==="doing"),done:tasks.filter(t=>t.done)};
+    [["todo","todoColumn","todoCount"],["doing","doingColumn","doingCount"],["done","doneColumn","doneCount"]].forEach(([s,id,count])=>{$(count).textContent=stages[s].length;$(id).innerHTML=stages[s].length?stages[s].map(t=>`<article class="kanban-card" draggable="true" data-drag-id="${t.id}"><div class="kanban-card-top"><span class="priority-pill ${t.priority}">${priorityLabel(t.priority)}</span><button class="mini-action" data-action="edit" data-id="${t.id}">✎</button></div><strong>${escapeHTML(t.title)}</strong><small>${escapeHTML(t.category)}${t.date?" · "+formatDate(t.date):""}</small><div class="kanban-card-actions"><button data-action="toggle" data-id="${t.id}">${t.done?"Reabrir":"Concluir"}</button></div></article>`).join(""): `<div class="kanban-empty">Solte tarefas aqui</div>`;});
+  }
+  function renderTimeline(){
+    const list=tasks.filter(t=>t.date).sort((a,b)=>a.date.localeCompare(b.date));$("timelineList").innerHTML=list.length?list.map(t=>`<div class="timeline-item"><div class="timeline-date"><b>${safeDate(t.date).getDate()}</b><span>${safeDate(t.date).toLocaleDateString("pt-BR",{month:"short"})}</span></div><div class="timeline-marker"></div><div class="timeline-card ${t.done?"is-done":""}"><div><strong>${escapeHTML(t.title)}</strong><p>${escapeHTML(t.category)} · ${priorityLabel(t.priority)}</p></div><span class="timeline-state">${t.done?"Concluída":t.date<dateKey(new Date())?"Atrasada":"Pendente"}</span></div></div>`).join(""):emptyHTML("Sua linha do tempo está vazia","Adicione prazos às tarefas para vê-las aqui.");
+  }
+  function completionDates(){return tasks.filter(t=>t.doneAt).map(t=>dateKey(new Date(t.doneAt)));}
+  function streakCount(){const set=new Set(completionDates());let d=new Date();if(!set.has(dateKey(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(dateKey(d))){n++;d.setDate(d.getDate()-1);}return n;}
+  function renderStats(){
+    const level=Math.floor(xp/100)+1,into=xp%100,names=["Iniciante","Organizador","Estrategista","Especialista","Mestre da rotina","Lenda da produtividade"],name=names[Math.min(level-1,names.length-1)];
+    $("levelName").textContent=name;$("levelNumber").textContent=level;$("levelXp").textContent=xp+" XP acumulados";$("xpBar").style.width=into+"%";$("xpNext").textContent=`${into} / 100 XP para o próximo nível`;$("xpTotal").textContent=xp;$("completedTotal").textContent=tasks.filter(t=>t.done).length;$("streakTotal").textContent=streakCount();$("missionsTotal").textContent=mission?1:0;
+    const dates=completionDates(),counts={};dates.forEach(d=>counts[d]=(counts[d]||0)+1);let cells="";for(let i=83;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=dateKey(d),n=counts[key]||0,level=n===0?0:n===1?1:n===2?2:n<=4?3:4;cells+=`<div class="heat h${level}" title="${key}: ${n} tarefa(s) concluída(s)"></div>`;}$("heatmap").innerHTML=cells;
+    const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-6);const weekly=tasks.filter(t=>t.doneAt&&new Date(t.doneAt)>=weekStart).length;$("weeklyDone").textContent=weekly;$("replayText").textContent=weekly?`Você concluiu ${weekly} tarefa${weekly===1?"":"s"} nos últimos sete dias. Cada passo conta — continue construindo seu ritmo!`:"Ainda não há tarefas concluídas nesta semana. Que tal começar com uma pequena vitória?";
+  }
+  function render(){renderDashboard();renderAllTasks();if(currentView==="calendar")renderCalendar();if(currentView==="focus")renderFocus();if(currentView==="insights")renderInsights();if(currentView==="missions")renderMission();if(currentView==="kanban")renderKanban();if(currentView==="timeline")renderTimeline();if(currentView==="stats")renderStats();}
+  function openModal(task=null){editingId=task?task.id:null;$("modalTitle").textContent=task?"Editar tarefa":"Nova tarefa";$("saveTaskBtn").textContent=task?"Salvar alterações":"Salvar tarefa";$("taskTitle").value=task?.title||"";$("taskDescription").value=task?.description||"";$("taskCategory").value=task?.category||"Estudos";$("taskPriority").value=task?.priority||"medium";$("taskDate").value=task?.date||"";$("taskModal").classList.add("visible");setTimeout(()=>$("taskTitle").focus(),100);}
+  function closeModal(){$("taskModal").classList.remove("visible");$("taskForm").reset();editingId=null;}
+  $("taskForm").addEventListener("submit",e=>{e.preventDefault();const title=$("taskTitle").value.trim();if(!title)return;const data={title,description:$("taskDescription").value.trim(),category:$("taskCategory").value,priority:$("taskPriority").value,date:$("taskDate").value};if(editingId!==null){const t=tasks.find(x=>x.id===editingId);if(t)Object.assign(t,data);showToast("Tarefa atualizada!");}else{tasks.push({id:Date.now(),...data,done:false,stage:"todo",createdAt:Date.now()});showToast("Tarefa criada com sucesso!");}closeModal();persist();});
+  function handleTaskAction(button){const id=Number(button.dataset.id),action=button.dataset.action,t=tasks.find(x=>x.id===id);if(action==="focus-task"){focusTaskId=id;focusRemaining=focusSeconds;setView("focus");return;}if(!t)return;if(action==="toggle"){t.done=!t.done;if(t.done){t.doneAt=Date.now();t.stage="done";if(!t.xpAwarded){xp+=t.priority==="high"?30:t.priority==="medium"?20:10;t.xpAwarded=true;showToast("Tarefa concluída! XP conquistado ✦");}else showToast("Tarefa concluída!");}else{t.doneAt=null;t.stage="todo";showToast("Tarefa reaberta.");}persist();}else if(action==="edit")openModal(t);else if(action==="delete"&&confirm(`Excluir a tarefa "${t.title}"?`)){tasks=tasks.filter(x=>x.id!==id);if(mission)mission.taskIds=mission.taskIds.filter(x=>x!==id);showToast("Tarefa excluída.");persist();}}
+  document.addEventListener("click",e=>{const action=e.target.closest("[data-action]");if(action){handleTaskAction(action);return;}const view=e.target.closest("[data-view]");if(view){e.preventDefault();setView(view.dataset.view);return;}const cat=e.target.closest("[data-category]");if(cat){setView("tasks",cat.dataset.category);return;}if(e.target.closest("[data-add-task]"))openModal();});
+  $("quickAdd").onclick=$("addTaskBtn").onclick=$("calendarAdd").onclick=()=>openModal();
+  $("closeModal").onclick=$("cancelModal").onclick=closeModal;$("taskModal").addEventListener("click",e=>{if(e.target===$("taskModal"))closeModal();});
+  $("searchInput").addEventListener("input",renderAllTasks);$("statusFilter").addEventListener("change",renderAllTasks);$("priorityFilter").addEventListener("change",renderAllTasks);
+  $("themeToggle").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem(THEME_KEY,document.body.classList.contains("dark")?"dark":"light");updateThemeButton();};
+  $("mobileMenu").onclick=()=>$("sidebar").classList.toggle("open");
+  $("prevMonth").onclick=()=>{calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()-1,1);renderCalendar();};$("nextMonth").onclick=()=>{calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+1,1);renderCalendar();};$("todayBtn").onclick=()=>{calendarDate=new Date();selectedDate=dateKey(new Date());renderCalendar();};
+  $("calendarDays").addEventListener("click",e=>{const day=e.target.closest("[data-day]");if(!day)return;selectedDate=day.dataset.day;calendarDate=safeDate(selectedDate);renderCalendar();});
+
+  $("focusTaskList").addEventListener("click",e=>{const b=e.target.closest("[data-focus-id]");if(!b)return;focusTaskId=Number(b.dataset.focusId);focusRemaining=focusSeconds;stopFocus();renderFocus();});
+  $("focusStart").onclick=()=>{if(!focusTaskId){const t=tasks.find(x=>!x.done);if(t)focusTaskId=t.id;else{showToast("Crie uma tarefa primeiro.");return;}}if(focusRunning){stopFocus();$("focusStatus").textContent="Sessão pausada";return;}focusRunning=true;$("focusStatus").textContent="Foco em andamento · mantenha o ritmo";updateFocusClock();focusInterval=setInterval(()=>{focusRemaining--;updateFocusClock();if(focusRemaining<=0){stopFocus();$("focusStatus").textContent="Sessão concluída! Faça uma pausa.";showToast("Sessão de foco concluída!");}},1000);};
+  $("focusReset").onclick=()=>{stopFocus();focusRemaining=focusSeconds;$("focusStatus").textContent="Pronto para começar";updateFocusClock();};
+  $("refreshInsights").onclick=()=>{renderInsights();showToast("Análise atualizada.");};
+
+  $("createMission").onclick=()=>{$("missionModal").classList.add("visible");$("missionTitleInput").focus();};
+  function closeMissionModal(){$("missionModal").classList.remove("visible");$("missionForm").reset();}
+  $("closeMission").onclick=$("cancelMission").onclick=closeMissionModal;$("missionModal").addEventListener("click",e=>{if(e.target===$("missionModal"))closeMissionModal();});
+  $("missionForm").addEventListener("submit",e=>{e.preventDefault();const pending=tasks.filter(t=>!t.done);if(!pending.length){showToast("Crie tarefas pendentes antes de iniciar uma missão.");return;}mission={name:$("missionTitleInput").value.trim(),description:$("missionDescInput").value.trim(),taskIds:pending.map(t=>t.id),createdAt:Date.now()};closeMissionModal();persist();showToast("Missão iniciada! Boa jornada.");});
+
+  let draggedId=null;
+  document.addEventListener("dragstart",e=>{const card=e.target.closest("[data-drag-id]");if(card){draggedId=Number(card.dataset.dragId);e.dataTransfer.effectAllowed="move";}});
+  document.querySelectorAll(".kanban-list").forEach(col=>{col.addEventListener("dragover",e=>e.preventDefault());col.addEventListener("drop",e=>{e.preventDefault();const stage=col.dataset.stage,t=tasks.find(x=>x.id===draggedId);if(!t)return;t.stage=stage;t.done=stage==="done";if(t.done&&!t.xpAwarded){t.doneAt=Date.now();t.xpAwarded=true;xp+=t.priority==="high"?30:t.priority==="medium"?20:10;}else if(!t.done)t.doneAt=null;draggedId=null;persist();});});
+
+  const commandActions=[{label:"Criar nova tarefa",hint:"Adicionar uma tarefa",keys:"N",run:()=>openModal()},{label:"Abrir visão geral",hint:"Dashboard",keys:"G",run:()=>setView("dashboard")},{label:"Abrir minhas tarefas",hint:"Lista de tarefas",keys:"T",run:()=>setView("tasks")},{label:"Abrir calendário",hint:"Ver prazos",keys:"C",run:()=>setView("calendar")},{label:"Iniciar modo foco",hint:"Sessão de 25 minutos",keys:"F",run:()=>setView("focus")},{label:"Abrir Intelligence",hint:"Analisar pendências",keys:"I",run:()=>setView("insights")},{label:"Abrir quadro Kanban",hint:"Organizar etapas",keys:"K",run:()=>setView("kanban")},{label:"Ver evolução e XP",hint:"Níveis e consistência",keys:"X",run:()=>setView("stats")},{label:"Alternar tema",hint:"Claro / escuro",keys:"D",run:()=>$("themeToggle").click()}];
+  function renderCommands(){const q=$("commandInput").value.toLowerCase();const list=commandActions.filter(a=>(a.label+" "+a.hint).toLowerCase().includes(q));commandIndex=Math.min(commandIndex,Math.max(0,list.length-1));$("commandResults").innerHTML=list.length?list.map((a,i)=>`<button class="command-result ${i===commandIndex?"selected":""}" data-command="${commandActions.indexOf(a)}"><span><b>${a.label}</b><small>${a.hint}</small></span><kbd>${a.keys}</kbd></button>`).join(""):`<div class="command-empty">Nenhum comando encontrado.</div>`;}
+  function openCommands(){$("commandBackdrop").classList.add("visible");$("commandInput").value="";commandIndex=0;renderCommands();setTimeout(()=>$("commandInput").focus(),30);}
+  function closeCommands(){$("commandBackdrop").classList.remove("visible");}
+  function runCommand(index){const a=commandActions[index];if(a){closeCommands();a.run();}}
+  $("commandInput").addEventListener("input",()=>{commandIndex=0;renderCommands();});$("commandResults").addEventListener("click",e=>{const b=e.target.closest("[data-command]");if(b)runCommand(Number(b.dataset.command));});
+  $("commandBackdrop").addEventListener("click",e=>{if(e.target===$("commandBackdrop"))closeCommands();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeMissionModal();closeCommands();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openCommands();}if(e.key==="?"&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){openCommands();}if($("commandBackdrop").classList.contains("visible")){const list=$("commandResults").querySelectorAll("[data-command]");if(e.key==="ArrowDown"){e.preventDefault();commandIndex=Math.min(commandIndex+1,list.length-1);renderCommands();}if(e.key==="ArrowUp"){e.preventDefault();commandIndex=Math.max(0,commandIndex-1);renderCommands();}if(e.key==="Enter"&&list.length){e.preventDefault();runCommand(Number(list[commandIndex].dataset.command));}}});
+  load();
+})();
+</script>
+</body>
+</html>
