@@ -2,355 +2,477 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f5f5f5">
-    <title>TaskMaster — Minhas tarefas</title>
-    <link rel="stylesheet" href="style.css">
-</head><link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>TaskMaster — Organize sua rotina</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-view="dashboard">
+        <span class="brand-icon">✓</span>
+        <span>Task<span class="brand-light">Master</span></span>
+      </a>
 
-    <main class="app">
+      <div class="side-label">MENU PRINCIPAL</div>
+      <nav class="navigation">
+        <button class="nav-item active" data-view="dashboard"><span>▦</span> Visão geral</button>
+        <button class="nav-item" data-view="tasks"><span>☷</span> Minhas tarefas <span class="nav-count" id="navCount">0</span></button>
+        <button class="nav-item" data-view="calendar"><span>▣</span> Calendário</button>
+      </nav>
 
-        <header class="topbar">
-            <a class="brand" href="#">
-                <span class="brand-icon">✓</span>
-                TaskMaster
-            </a>
-            <span class="today" id="today"></span>
-        </header>
+      <div class="side-label category-heading">CATEGORIAS</div>
+      <nav class="navigation">
+        <button class="nav-item" data-category="Estudos"><span class="category-dot studies"></span> Estudos</button>
+        <button class="nav-item" data-category="Trabalho"><span class="category-dot work"></span> Trabalho</button>
+        <button class="nav-item" data-category="Pessoal"><span class="category-dot personal"></span> Pessoal</button>
+        <button class="nav-item" data-category="Outros"><span class="category-dot other"></span> Outros</button>
+      </nav>
 
-        <section class="welcome">
-            <span class="eyebrow">SEU ESPAÇO DE ORGANIZAÇÃO</span>
-            <h1>Suas tarefas,<br>seu ritmo.</h1>
-            <p>Organize suas prioridades e faça acontecer.</p>
-        </section>
+      <div class="sidebar-bottom">
+        <div class="tip-card">
+          <div class="tip-icon">✦</div>
+          <strong>Pequenos passos.</strong>
+          <p>Grandes resultados começam com uma tarefa de cada vez.</p>
+        </div>
+        <button class="nav-item theme-toggle" id="themeToggle"><span id="themeIcon">☾</span> <span id="themeText">Modo escuro</span></button>
+      </div>
+    </aside>
 
-        <section class="stats">
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="pageName">Visão geral</strong></div>
+        <div class="top-actions">
+          <span class="today-label" id="todayLabel"></span>
+          <div class="avatar">TM</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active-view" id="dashboardView">
+          <div class="welcome-row">
+            <div>
+              <div class="eyebrow">SEU ESPAÇO DE PRODUTIVIDADE</div>
+              <h1>Visão geral<span class="blue-dot">.</span></h1>
+              <p class="subtitle" id="welcomeText">Organize suas ideias e faça acontecer.</p>
+            </div>
+            <button class="primary-btn" id="quickAdd">＋ Nova tarefa</button>
+          </div>
+
+          <div class="stats-grid">
             <article class="stat-card">
-                <span>Total de tarefas</span>
-                <strong id="total">0</strong>
+              <div class="stat-top"><span>Total de tarefas</span><span class="stat-icon blue">☷</span></div>
+              <div class="stat-number" id="totalStat">0</div>
+              <div class="stat-foot">Tarefas cadastradas</div>
             </article>
             <article class="stat-card">
-                <span>Pendentes</span>
-                <strong id="pending">0</strong>
+              <div class="stat-top"><span>Concluídas</span><span class="stat-icon green">✓</span></div>
+              <div class="stat-number" id="doneStat">0</div>
+              <div class="stat-foot">Tarefas finalizadas</div>
             </article>
             <article class="stat-card">
-                <span>Concluídas</span>
-                <strong id="completed">0</strong>
+              <div class="stat-top"><span>Pendentes</span><span class="stat-icon orange">◷</span></div>
+              <div class="stat-number" id="pendingStat">0</div>
+              <div class="stat-foot">Ainda por fazer</div>
             </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Vencidas</span><span class="stat-icon red">!</span></div>
+              <div class="stat-number" id="overdueStat">0</div>
+              <div class="stat-foot">Precisam de atenção</div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel progress-panel">
+              <div class="panel-heading">
+                <div><h2>Seu progresso</h2><p>Acompanhe sua evolução</p></div>
+                <span class="soft-tag">GERAL</span>
+              </div>
+              <div class="progress-content">
+                <div class="progress-ring" id="progressRing">
+                  <div><strong id="progressPercent">0%</strong><span>concluído</span></div>
+                </div>
+                <div class="progress-info">
+                  <div class="progress-line"><span class="legend-dot green-bg"></span><span>Concluídas</span><strong id="progressDone">0</strong></div>
+                  <div class="progress-line"><span class="legend-dot gray-bg"></span><span>Pendentes</span><strong id="progressPending">0</strong></div>
+                  <p class="progress-message" id="progressMessage">Adicione sua primeira tarefa para começar!</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <div><h2>Resumo por categoria</h2><p>Onde estão suas tarefas</p></div>
+              </div>
+              <div class="category-summary" id="categorySummary"></div>
+            </section>
+          </div>
+
+          <section class="panel recent-panel">
+            <div class="panel-heading">
+              <div><h2>Próximas tarefas</h2><p>O que vem pela frente</p></div>
+              <button class="text-btn" data-view="tasks">Ver todas →</button>
+            </div>
+            <div id="upcomingTasks" class="task-list"></div>
+          </section>
         </section>
 
-        <section class="task-section">
-
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">PLANEJAMENTO</span>
-                    <h2>Minha lista</h2>
-                </div>
-                <span class="task-count" id="taskCount">0 tarefas</span>
+        <section class="view" id="tasksView">
+          <div class="welcome-row">
+            <div>
+              <div class="eyebrow">MANTENHA TUDO EM ORDEM</div>
+              <h1>Minhas tarefas<span class="blue-dot">.</span></h1>
+              <p class="subtitle">Tudo o que você precisa fazer, em um só lugar.</p>
             </div>
+            <button class="primary-btn" id="addTaskBtn">＋ Nova tarefa</button>
+          </div>
 
-            <form id="taskForm" class="task-form">
-                <input
-                    type="text"
-                    id="taskInput"
-                    placeholder="O que você precisa fazer?"
-                    maxlength="100"
-                    required
-                    autocomplete="off"
-                >
-
-                <div class="form-options">
-                    <select id="priority">
-                        <option value="low">Prioridade baixa</option>
-                        <option value="medium" selected>Prioridade média</option>
-                        <option value="high">Prioridade alta</option>
-                    </select>
-
-                    <input type="date" id="dueDate" aria-label="Data de entrega">
-
-                    <button type="submit" class="add-button">
-                        + Adicionar
-                    </button>
-                </div>
-            </form>
-
-            <div class="toolbar">
-                <div class="filters">
-                    <button class="filter active" data-filter="all">Todas</button>
-                    <button class="filter" data-filter="pending">Pendentes</button>
-                    <button class="filter" data-filter="completed">Concluídas</button>
-                </div>
-
-                <input
-                    type="search"
-                    id="search"
-                    class="search"
-                    placeholder="Pesquisar..."
-                    aria-label="Pesquisar tarefas"
-                >
-            </div>
-
-            <div id="taskList" class="task-list"></div>
-
-            <div class="footer-actions">
-                <span id="progressText">Vamos começar!</span>
-                <button id="clearCompleted" class="clear-button">
-                    Limpar concluídas
-                </button>
-            </div>
-
+          <div class="task-toolbar">
+            <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar tarefas..."></div>
+            <select id="statusFilter" aria-label="Filtrar status">
+              <option value="all">Todos os status</option>
+              <option value="pending">Pendentes</option>
+              <option value="done">Concluídas</option>
+            </select>
+            <select id="priorityFilter" aria-label="Filtrar prioridade">
+              <option value="all">Todas as prioridades</option>
+              <option value="high">Alta prioridade</option>
+              <option value="medium">Média prioridade</option>
+              <option value="low">Baixa prioridade</option>
+            </select>
+          </div>
+          <div class="task-results-heading"><span id="taskResultsLabel">Todas as tarefas</span><span id="taskResultsCount">0 tarefas</span></div>
+          <div class="panel task-panel"><div id="allTasks" class="task-list"></div></div>
         </section>
 
-        <footer class="footer">
-            <p>Feito para organizar seus dias. <strong>TaskMaster.</strong></p>
-            <span>Seus dados ficam salvos neste navegador.</span>
-        </footer>
-
+        <section class="view" id="calendarView">
+          <div class="welcome-row">
+            <div>
+              <div class="eyebrow">PLANEJE SEUS DIAS</div>
+              <h1>Calendário<span class="blue-dot">.</span></h1>
+              <p class="subtitle">Visualize suas tarefas ao longo do mês.</p>
+            </div>
+            <button class="primary-btn" id="calendarAdd">＋ Nova tarefa</button>
+          </div>
+          <section class="panel calendar-panel">
+            <div class="calendar-header">
+              <div><h2 id="monthTitle"></h2><p>Suas tarefas organizadas por data</p></div>
+              <div class="calendar-controls">
+                <button class="icon-btn" id="prevMonth" aria-label="Mês anterior">←</button>
+                <button class="today-btn" id="todayBtn">Hoje</button>
+                <button class="icon-btn" id="nextMonth" aria-label="Próximo mês">→</button>
+              </div>
+            </div>
+            <div class="calendar-weekdays">
+              <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+            </div>
+            <div class="calendar-days" id="calendarDays"></div>
+            <div class="calendar-selection">
+              <h3 id="selectedDateTitle">Tarefas do dia</h3>
+              <div id="selectedDateTasks" class="task-list"></div>
+            </div>
+          </section>
+        </section>
+      </div>
     </main>
+  </div>
 
-    <script>
-        const STORAGE_KEY = "taskmaster_v1";
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <div class="modal-heading">
+        <div><div class="eyebrow">ORGANIZE SUA ROTINA</div><h2 id="modalTitle">Nova tarefa</h2></div>
+        <button class="icon-btn close-modal" id="closeModal" aria-label="Fechar">×</button>
+      </div>
+      <form id="taskForm">
+        <label for="taskTitle">Nome da tarefa</label>
+        <input id="taskTitle" type="text" maxlength="100" placeholder="Ex.: Estudar matemática" required>
+        <label for="taskDescription">Descrição <span>(opcional)</span></label>
+        <textarea id="taskDescription" rows="3" maxlength="300" placeholder="Adicione alguns detalhes..."></textarea>
+        <div class="form-row">
+          <div><label for="taskCategory">Categoria</label>
+            <select id="taskCategory"><option>Estudos</option><option>Trabalho</option><option>Pessoal</option><option>Outros</option></select>
+          </div>
+          <div><label for="taskPriority">Prioridade</label>
+            <select id="taskPriority"><option value="low">Baixa</option><option value="medium" selected>Média</option><option value="high">Alta</option></select>
+          </div>
+        </div>
+        <label for="taskDate">Prazo</label>
+        <input id="taskDate" type="date">
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="cancelModal">Cancelar</button>
+          <button type="submit" class="primary-btn" id="saveTaskBtn">Salvar tarefa</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-        const taskForm = document.getElementById("taskForm");
-        const taskInput = document.getElementById("taskInput");
-        const priorityInput = document.getElementById("priority");
-        const dueDateInput = document.getElementById("dueDate");
-        const taskList = document.getElementById("taskList");
-        const searchInput = document.getElementById("search");
+  <div class="toast" id="toast"></div>
+  <script>
+    const $ = id => document.getElementById(id);
+    const STORAGE_KEY = "taskmaster_v2_tasks";
+    const THEME_KEY = "taskmaster_v2_theme";
+    const categories = ["Estudos", "Trabalho", "Pessoal", "Outros"];
+    const categoryColors = {Estudos:"#6689e8",Trabalho:"#a17bd6",Pessoal:"#e6a45d",Outros:"#8c9aa9"};
+    let tasks = [];
+    let editingId = null;
+    let currentView = "dashboard";
+    let selectedCategory = null;
+    let calendarDate = new Date();
+    let selectedDate = dateKey(new Date());
+    let toastTimer;
 
-        let tasks = [];
-
-        try {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-            tasks = Array.isArray(saved) ? saved.filter(task =>
-                task &&
-                typeof task.id === "string" &&
-                typeof task.title === "string" &&
-                typeof task.completed === "boolean"
-            ) : [];
-        } catch {
-            tasks = [];
+    function dateKey(date) {
+      const y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,"0"), d=String(date.getDate()).padStart(2,"0");
+      return `${y}-${m}-${d}`;
+    }
+    function safeDate(value) {
+      if(!value) return null;
+      const parts=value.split("-").map(Number);
+      return new Date(parts[0],parts[1]-1,parts[2]);
+    }
+    function formatDate(value) {
+      if(!value) return "Sem prazo";
+      return safeDate(value).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
+    }
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    function save() {
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(tasks));
+      render();
+    }
+    function load() {
+      try {
+        const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+        tasks=Array.isArray(saved)?saved:[];
+      } catch { tasks=[]; }
+      if(localStorage.getItem(THEME_KEY)==="dark") document.body.classList.add("dark");
+      updateThemeButton();
+      $("todayLabel").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});
+      const hour=new Date().getHours();
+      $("welcomeText").textContent=hour<12?"Bom dia! Organize suas ideias e faça acontecer.":hour<18?"Boa tarde! Um passo de cada vez.":"Boa noite! Que tal organizar o próximo dia?";
+      render();
+    }
+    function showToast(message) {
+      $("toast").textContent=message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
+    }
+    function updateThemeButton() {
+      const dark=document.body.classList.contains("dark");
+      $("themeIcon").textContent=dark?"☀":"☾";
+      $("themeText").textContent=dark?"Modo claro":"Modo escuro";
+    }
+    function setView(view,category=null) {
+      currentView=view;
+      selectedCategory=category;
+      document.querySelectorAll(".view").forEach(el=>el.classList.remove("active-view"));
+      $(view+"View").classList.add("active-view");
+      document.querySelectorAll(".nav-item").forEach(el=>el.classList.remove("active"));
+      const nav=document.querySelector(`[data-view="${view}"]`);
+      if(nav) nav.classList.add("active");
+      if(category) {
+        const catNav=document.querySelector(`[data-category="${category}"]`);
+        if(catNav) catNav.classList.add("active");
+      }
+      $("pageName").textContent=category||({dashboard:"Visão geral",tasks:"Minhas tarefas",calendar:"Calendário"}[view]);
+      $("sidebar").classList.remove("open");
+      if(view==="calendar") renderCalendar();
+      if(view==="tasks") renderAllTasks();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function priorityLabel(p) { return ({high:"Alta",medium:"Média",low:"Baixa"}[p]||"Média"); }
+    function taskHTML(task) {
+      const overdue=!task.done&&task.date&&task.date<dateKey(new Date());
+      return `<article class="task-row ${task.done?"is-done":""}">
+        <button class="check-task ${task.done?"checked":""}" data-action="toggle" data-id="${task.id}" aria-label="Concluir tarefa">${task.done?"✓":""}</button>
+        <div class="task-main">
+          <strong>${escapeHTML(task.title)}</strong>
+          ${task.description?`<p>${escapeHTML(task.description)}</p>`:""}
+          <div class="task-meta">
+            <span class="category-pill"><i style="background:${categoryColors[task.category]||categoryColors.Outros}"></i>${escapeHTML(task.category)}</span>
+            <span class="priority-pill ${task.priority}">${priorityLabel(task.priority)}</span>
+            ${task.date?`<span class="date-pill ${overdue?"overdue":""}">◷ ${formatDate(task.date)}${overdue?" · Atrasada":""}</span>`:""}
+          </div>
+        </div>
+        <div class="task-actions">
+          <button class="mini-action" data-action="edit" data-id="${task.id}" title="Editar">✎</button>
+          <button class="mini-action delete-action" data-action="delete" data-id="${task.id}" title="Excluir">×</button>
+        </div>
+      </article>`;
+    }
+    function emptyHTML(title,desc) {
+      return `<div class="empty-state"><div class="empty-icon">✓</div><strong>${title}</strong><p>${desc}</p></div>`;
+    }
+    function sortTasks(list) {
+      return [...list].sort((a,b)=>{
+        if(a.done!==b.done) return a.done?1:-1;
+        if(!a.date&&!b.date) return b.createdAt-a.createdAt;
+        if(!a.date) return 1;
+        if(!b.date) return -1;
+        return a.date.localeCompare(b.date);
+      });
+    }
+    function renderDashboard() {
+      const total=tasks.length, done=tasks.filter(t=>t.done).length, pending=total-done;
+      const overdue=tasks.filter(t=>!t.done&&t.date&&t.date<dateKey(new Date())).length;
+      const percent=total?Math.round(done/total*100):0;
+      $("totalStat").textContent=total;
+      $("doneStat").textContent=done;
+      $("pendingStat").textContent=pending;
+      $("overdueStat").textContent=overdue;
+      $("navCount").textContent=pending;
+      $("progressPercent").textContent=percent+"%";
+      $("progressRing").style.background=`conic-gradient(var(--green) ${percent*3.6}deg,var(--ring-bg) 0deg)`;
+      $("progressDone").textContent=done;
+      $("progressPending").textContent=pending;
+      $("progressMessage").textContent=total?(percent===100?"Incrível! Você concluiu tudo!":percent>=50?"Você está no caminho certo. Continue assim!":"Cada tarefa concluída é um avanço."):"Adicione sua primeira tarefa para começar!";
+      $("categorySummary").innerHTML=categories.map(cat=>{
+        const count=tasks.filter(t=>t.category===cat).length;
+        const width=total?count/total*100:0;
+        return `<div class="category-stat"><div class="category-stat-top"><span><i class="category-dot" style="background:${categoryColors[cat]}"></i>${cat}</span><strong>${count}</strong></div><div class="category-track"><span style="width:${width}%;background:${categoryColors[cat]}"></span></div></div>`;
+      }).join("");
+      const upcoming=sortTasks(tasks.filter(t=>!t.done)).slice(0,5);
+      $("upcomingTasks").innerHTML=upcoming.length?upcoming.map(taskHTML).join(""):emptyHTML("Tudo em dia!","Adicione uma tarefa para começar a se organizar.");
+    }
+    function renderAllTasks() {
+      const query=$("searchInput").value.trim().toLowerCase();
+      const status=$("statusFilter").value, priority=$("priorityFilter").value;
+      let filtered=tasks.filter(t=>
+        (!selectedCategory||t.category===selectedCategory)&&
+        (!query||(t.title+" "+t.description+" "+t.category).toLowerCase().includes(query))&&
+        (status==="all"||(status==="done"?t.done:!t.done))&&
+        (priority==="all"||t.priority===priority)
+      );
+      $("taskResultsLabel").textContent=selectedCategory||"Todas as tarefas";
+      $("taskResultsCount").textContent=`${filtered.length} ${filtered.length===1?"tarefa":"tarefas"}`;
+      $("allTasks").innerHTML=filtered.length?sortTasks(filtered).map(taskHTML).join(""):emptyHTML("Nenhuma tarefa encontrada","Tente mudar os filtros ou crie uma nova tarefa.");
+    }
+    function renderCalendar() {
+      const year=calendarDate.getFullYear(), month=calendarDate.getMonth();
+      $("monthTitle").textContent=calendarDate.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+      const first=new Date(year,month,1).getDay();
+      const days=new Date(year,month+1,0).getDate();
+      const prevDays=new Date(year,month,0).getDate();
+      let html="";
+      for(let i=0;i<42;i++) {
+        let day, date, outside=false;
+        if(i<first) {day=prevDays-first+i+1;date=new Date(year,month-1,day);outside=true;}
+        else if(i>=first+days) {day=i-first-days+1;date=new Date(year,month+1,day);outside=true;}
+        else {day=i-first+1;date=new Date(year,month,day);}
+        const key=dateKey(date);
+        const dayTasks=tasks.filter(t=>t.date===key);
+        html+=`<button class="calendar-day ${outside?"outside":""} ${key===dateKey(new Date())?"is-today":""} ${key===selectedDate?"selected":""}" data-day="${key}">
+          <span>${day}</span><div class="calendar-dots">${dayTasks.slice(0,3).map(t=>`<i style="background:${t.done?"var(--green)":categoryColors[t.category]}"></i>`).join("")}</div>
+          ${dayTasks.length?`<small>${dayTasks.length}</small>`:""}
+        </button>`;
+      }
+      $("calendarDays").innerHTML=html;
+      renderSelectedDate();
+    }
+    function renderSelectedDate() {
+      $("selectedDateTitle").textContent=safeDate(selectedDate).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+      const list=sortTasks(tasks.filter(t=>t.date===selectedDate));
+      $("selectedDateTasks").innerHTML=list.length?list.map(taskHTML).join(""):emptyHTML("Dia livre","Nenhuma tarefa cadastrada para esta data.");
+    }
+    function render() {
+      renderDashboard();
+      renderAllTasks();
+      if(currentView==="calendar") renderCalendar();
+    }
+    function openModal(task=null) {
+      editingId=task?task.id:null;
+      $("modalTitle").textContent=task?"Editar tarefa":"Nova tarefa";
+      $("saveTaskBtn").textContent=task?"Salvar alterações":"Salvar tarefa";
+      $("taskTitle").value=task?.title||"";
+      $("taskDescription").value=task?.description||"";
+      $("taskCategory").value=task?.category||"Estudos";
+      $("taskPriority").value=task?.priority||"medium";
+      $("taskDate").value=task?.date||"";
+      $("taskModal").classList.add("visible");
+      setTimeout(()=>$("taskTitle").focus(),100);
+    }
+    function closeModal() {
+      $("taskModal").classList.remove("visible");
+      $("taskForm").reset();
+      editingId=null;
+    }
+    $("taskForm").addEventListener("submit",e=>{
+      e.preventDefault();
+      const title=$("taskTitle").value.trim();
+      if(!title) return;
+      const data={
+        title,
+        description:$("taskDescription").value.trim(),
+        category:$("taskCategory").value,
+        priority:$("taskPriority").value,
+        date:$("taskDate").value
+      };
+      if(editingId!==null) {
+        const task=tasks.find(t=>t.id===editingId);
+        if(task) Object.assign(task,data);
+        showToast("Tarefa atualizada!");
+      } else {
+        tasks.push({id:Date.now(),...data,done:false,createdAt:Date.now()});
+        showToast("Tarefa criada com sucesso!");
+      }
+      closeModal();
+      save();
+    });
+    function handleTaskAction(button) {
+      const id=Number(button.dataset.id), action=button.dataset.action;
+      const task=tasks.find(t=>t.id===id);
+      if(!task) return;
+      if(action==="toggle") {
+        task.done=!task.done;
+        showToast(task.done?"Tarefa concluída!":"Tarefa reaberta.");
+        save();
+      } else if(action==="edit") openModal(task);
+      else if(action==="delete") {
+        if(confirm(`Excluir a tarefa "${task.title}"?`)) {
+          tasks=tasks.filter(t=>t.id!==id);
+          showToast("Tarefa excluída.");
+          save();
         }
-
-        let currentFilter = "all";
-        let searchTerm = "";
-
-        function saveTasks() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-            } catch {
-                alert("Não foi possível salvar os dados neste navegador.");
-            }
-        }
-
-        function updateDate() {
-            const now = new Date();
-            document.getElementById("today").textContent =
-                now.toLocaleDateString("pt-BR", {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long"
-                });
-        }
-
-        function formatDate(date) {
-            if (!date) return "";
-
-            const [year, month, day] = date.split("-");
-            return `${day}/${month}/${year}`;
-        }
-
-        function addTask(event) {
-            event.preventDefault();
-
-            const title = taskInput.value.trim();
-
-            if (!title) return;
-
-            tasks.unshift({
-                id: crypto.randomUUID
-                    ? crypto.randomUUID()
-                    : String(Date.now()) + Math.random(),
-                title,
-                priority: priorityInput.value,
-                dueDate: dueDateInput.value,
-                completed: false,
-                createdAt: new Date().toISOString()
-            });
-
-            saveTasks();
-            taskForm.reset();
-            priorityInput.value = "medium";
-            renderTasks();
-            taskInput.focus();
-        }
-
-        function toggleTask(id) {
-            tasks = tasks.map(task =>
-                task.id === id
-                    ? { ...task, completed: !task.completed }
-                    : task
-            );
-
-            saveTasks();
-            renderTasks();
-        }
-
-        function deleteTask(id) {
-            tasks = tasks.filter(task => task.id !== id);
-            saveTasks();
-            renderTasks();
-        }
-
-        function clearCompleted() {
-            const completedTasks = tasks.filter(task => task.completed);
-
-            if (completedTasks.length === 0) return;
-
-            if (!confirm("Deseja excluir todas as tarefas concluídas?")) {
-                return;
-            }
-
-            tasks = tasks.filter(task => !task.completed);
-            saveTasks();
-            renderTasks();
-        }
-
-        function renderTasks() {
-            const total = tasks.length;
-            const completed = tasks.filter(task => task.completed).length;
-            const pending = total - completed;
-
-            document.getElementById("total").textContent = total;
-            document.getElementById("pending").textContent = pending;
-            document.getElementById("completed").textContent = completed;
-            document.getElementById("taskCount").textContent =
-                `${total} ${total === 1 ? "tarefa" : "tarefas"}`;
-
-            document.getElementById("progressText").textContent =
-                total === 0
-                    ? "Vamos começar!"
-                    : `${Math.round(completed / total * 100)}% concluído`;
-
-            const visibleTasks = tasks.filter(task => {
-                const matchesFilter =
-                    currentFilter === "all" ||
-                    (currentFilter === "pending" && !task.completed) ||
-                    (currentFilter === "completed" && task.completed);
-
-                const matchesSearch =
-                    task.title.toLowerCase().includes(searchTerm);
-
-                return matchesFilter && matchesSearch;
-            });
-
-            taskList.replaceChildren();
-
-            if (visibleTasks.length === 0) {
-                const empty = document.createElement("div");
-                empty.className = "empty-state";
-
-                const heading = document.createElement("strong");
-                heading.textContent = tasks.length === 0
-                    ? "Sua lista está vazia."
-                    : "Nenhuma tarefa encontrada.";
-
-                const description = document.createElement("p");
-                description.textContent = tasks.length === 0
-                    ? "Adicione sua primeira tarefa para começar."
-                    : "Experimente mudar a pesquisa ou o filtro.";
-
-                empty.append(heading, description);
-                taskList.append(empty);
-                return;
-            }
-
-            visibleTasks.forEach(task => {
-                const item = document.createElement("article");
-                item.className = "task-item";
-
-                const check = document.createElement("button");
-                check.className = "check-button";
-                check.type = "button";
-                check.textContent = task.completed ? "✓" : "";
-                check.setAttribute(
-                    "aria-label",
-                    task.completed ? "Marcar como pendente" : "Concluir tarefa"
-                );
-                check.addEventListener("click", () => toggleTask(task.id));
-
-                const content = document.createElement("div");
-                content.className = "task-content";
-
-                const title = document.createElement("span");
-                title.className = "task-title";
-                title.textContent = task.title;
-
-                if (task.completed) {
-                    title.classList.add("done");
-                }
-
-                const details = document.createElement("div");
-                details.className = "task-details";
-
-                const priority = document.createElement("span");
-                priority.className = `priority ${task.priority}`;
-                priority.textContent = {
-                    low: "Baixa",
-                    medium: "Média",
-                    high: "Alta"
-                }[task.priority] || "Média";
-
-                details.append(priority);
-
-                if (task.dueDate) {
-                    const date = document.createElement("span");
-                    date.className = "due-date";
-                    date.textContent = "Entrega: " + formatDate(task.dueDate);
-                    details.append(date);
-                }
-
-                content.append(title, details);
-
-                const remove = document.createElement("button");
-                remove.className = "delete-button";
-                remove.type = "button";
-                remove.textContent = "Excluir";
-                remove.setAttribute("aria-label", "Excluir " + task.title);
-                remove.addEventListener("click", () => deleteTask(task.id));
-
-                item.append(check, content, remove);
-                taskList.append(item);
-            });
-        }
-
-        taskForm.addEventListener("submit", addTask);
-
-        searchInput.addEventListener("input", event => {
-            searchTerm = event.target.value.toLowerCase().trim();
-            renderTasks();
-        });
-
-        document.querySelectorAll(".filter").forEach(button => {
-            button.addEventListener("click", () => {
-                currentFilter = button.dataset.filter;
-
-                document.querySelectorAll(".filter").forEach(filter => {
-                    filter.classList.toggle("active", filter === button);
-                });
-
-                renderTasks();
-            });
-        });
-
-        document.getElementById("clearCompleted")
-            .addEventListener("click", clearCompleted);
-
-        updateDate();
-        renderTasks();
-    </script>
-
+      }
+    }
+    document.addEventListener("click",e=>{
+      const action=e.target.closest("[data-action]");
+      if(action) {handleTaskAction(action);return;}
+      const view=e.target.closest("[data-view]");
+      if(view) {e.preventDefault();setView(view.dataset.view);}
+      const category=e.target.closest("[data-category]");
+      if(category) setView("tasks",category.dataset.category);
+    });
+    $("quickAdd").onclick=$("addTaskBtn").onclick=$("calendarAdd").onclick=()=>openModal();
+    $("closeModal").onclick=$("cancelModal").onclick=closeModal;
+    $("taskModal").addEventListener("click",e=>{if(e.target===$("taskModal"))closeModal();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+    $("searchInput").addEventListener("input",renderAllTasks);
+    $("statusFilter").addEventListener("change",renderAllTasks);
+    $("priorityFilter").addEventListener("change",renderAllTasks);
+    $("themeToggle").onclick=()=>{
+      document.body.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY,document.body.classList.contains("dark")?"dark":"light");
+      updateThemeButton();
+    };
+    $("mobileMenu").onclick=()=>$("sidebar").classList.toggle("open");
+    $("prevMonth").onclick=()=>{calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()-1,1);renderCalendar();};
+    $("nextMonth").onclick=()=>{calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+1,1);renderCalendar();};
+    $("todayBtn").onclick=()=>{calendarDate=new Date();selectedDate=dateKey(new Date());renderCalendar();};
+    $("calendarDays").addEventListener("click",e=>{
+      const day=e.target.closest("[data-day]");
+      if(!day) return;
+      selectedDate=day.dataset.day;
+      calendarDate=safeDate(selectedDate);
+      renderCalendar();
+    });
+    load();
+  </script>
 </body>
 </html>
