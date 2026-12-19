@@ -1,0 +1,33 @@
+
+/* CONFIGURAÇÕES GERAIS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #10121a;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+
+/* CONTAINER PRINCIPAL */
+.container {
+    max-width: 650px;
+    margin: auto;
+}
+
+/* TÍTULO */
+h1 {
+    font-size: 38px;
+    margin-bottom: 10px;
+    color: #8b7cff;
+}
+
+p {
+    color: #a5a5b5;
+    margin-bottom: 30px;
+}
