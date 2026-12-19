@@ -1,15 +1,356 @@
 
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskMaster</title>
+    <meta name="theme-color" content="#f5f5f5">
+    <title>TaskMaster — Minhas tarefas</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <h1>TaskMaster</h1>
-    <p>Organize suas tarefas!</p>
+    <main class="app">
+
+        <header class="topbar">
+            <a class="brand" href="#">
+                <span class="brand-icon">✓</span>
+                TaskMaster
+            </a>
+            <span class="today" id="today"></span>
+        </header>
+
+        <section class="welcome">
+            <span class="eyebrow">SEU ESPAÇO DE ORGANIZAÇÃO</span>
+            <h1>Suas tarefas,<br>seu ritmo.</h1>
+            <p>Organize suas prioridades e faça acontecer.</p>
+        </section>
+
+        <section class="stats">
+            <article class="stat-card">
+                <span>Total de tarefas</span>
+                <strong id="total">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>Pendentes</span>
+                <strong id="pending">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>Concluídas</span>
+                <strong id="completed">0</strong>
+            </article>
+        </section>
+
+        <section class="task-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">PLANEJAMENTO</span>
+                    <h2>Minha lista</h2>
+                </div>
+                <span class="task-count" id="taskCount">0 tarefas</span>
+            </div>
+
+            <form id="taskForm" class="task-form">
+                <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="O que você precisa fazer?"
+                    maxlength="100"
+                    required
+                    autocomplete="off"
+                >
+
+                <div class="form-options">
+                    <select id="priority">
+                        <option value="low">Prioridade baixa</option>
+                        <option value="medium" selected>Prioridade média</option>
+                        <option value="high">Prioridade alta</option>
+                    </select>
+
+                    <input type="date" id="dueDate" aria-label="Data de entrega">
+
+                    <button type="submit" class="add-button">
+                        + Adicionar
+                    </button>
+                </div>
+            </form>
+
+            <div class="toolbar">
+                <div class="filters">
+                    <button class="filter active" data-filter="all">Todas</button>
+                    <button class="filter" data-filter="pending">Pendentes</button>
+                    <button class="filter" data-filter="completed">Concluídas</button>
+                </div>
+
+                <input
+                    type="search"
+                    id="search"
+                    class="search"
+                    placeholder="Pesquisar..."
+                    aria-label="Pesquisar tarefas"
+                >
+            </div>
+
+            <div id="taskList" class="task-list"></div>
+
+            <div class="footer-actions">
+                <span id="progressText">Vamos começar!</span>
+                <button id="clearCompleted" class="clear-button">
+                    Limpar concluídas
+                </button>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            <p>Feito para organizar seus dias. <strong>TaskMaster.</strong></p>
+            <span>Seus dados ficam salvos neste navegador.</span>
+        </footer>
+
+    </main>
+
+    <script>
+        const STORAGE_KEY = "taskmaster_v1";
+
+        const taskForm = document.getElementById("taskForm");
+        const taskInput = document.getElementById("taskInput");
+        const priorityInput = document.getElementById("priority");
+        const dueDateInput = document.getElementById("dueDate");
+        const taskList = document.getElementById("taskList");
+        const searchInput = document.getElementById("search");
+
+        let tasks = [];
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            tasks = Array.isArray(saved) ? saved.filter(task =>
+                task &&
+                typeof task.id === "string" &&
+                typeof task.title === "string" &&
+                typeof task.completed === "boolean"
+            ) : [];
+        } catch {
+            tasks = [];
+        }
+
+        let currentFilter = "all";
+        let searchTerm = "";
+
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            } catch {
+                alert("Não foi possível salvar os dados neste navegador.");
+            }
+        }
+
+        function updateDate() {
+            const now = new Date();
+            document.getElementById("today").textContent =
+                now.toLocaleDateString("pt-BR", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long"
+                });
+        }
+
+        function formatDate(date) {
+            if (!date) return "";
+
+            const [year, month, day] = date.split("-");
+            return `${day}/${month}/${year}`;
+        }
+
+        function addTask(event) {
+            event.preventDefault();
+
+            const title = taskInput.value.trim();
+
+            if (!title) return;
+
+            tasks.unshift({
+                id: crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : String(Date.now()) + Math.random(),
+                title,
+                priority: priorityInput.value,
+                dueDate: dueDateInput.value,
+                completed: false,
+                createdAt: new Date().toISOString()
+            });
+
+            saveTasks();
+            taskForm.reset();
+            priorityInput.value = "medium";
+            renderTasks();
+            taskInput.focus();
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(task =>
+                task.id === id
+                    ? { ...task, completed: !task.completed }
+                    : task
+            );
+
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+
+        function clearCompleted() {
+            const completedTasks = tasks.filter(task => task.completed);
+
+            if (completedTasks.length === 0) return;
+
+            if (!confirm("Deseja excluir todas as tarefas concluídas?")) {
+                return;
+            }
+
+            tasks = tasks.filter(task => !task.completed);
+            saveTasks();
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.completed).length;
+            const pending = total - completed;
+
+            document.getElementById("total").textContent = total;
+            document.getElementById("pending").textContent = pending;
+            document.getElementById("completed").textContent = completed;
+            document.getElementById("taskCount").textContent =
+                `${total} ${total === 1 ? "tarefa" : "tarefas"}`;
+
+            document.getElementById("progressText").textContent =
+                total === 0
+                    ? "Vamos começar!"
+                    : `${Math.round(completed / total * 100)}% concluído`;
+
+            const visibleTasks = tasks.filter(task => {
+                const matchesFilter =
+                    currentFilter === "all" ||
+                    (currentFilter === "pending" && !task.completed) ||
+                    (currentFilter === "completed" && task.completed);
+
+                const matchesSearch =
+                    task.title.toLowerCase().includes(searchTerm);
+
+                return matchesFilter && matchesSearch;
+            });
+
+            taskList.replaceChildren();
+
+            if (visibleTasks.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "empty-state";
+
+                const heading = document.createElement("strong");
+                heading.textContent = tasks.length === 0
+                    ? "Sua lista está vazia."
+                    : "Nenhuma tarefa encontrada.";
+
+                const description = document.createElement("p");
+                description.textContent = tasks.length === 0
+                    ? "Adicione sua primeira tarefa para começar."
+                    : "Experimente mudar a pesquisa ou o filtro.";
+
+                empty.append(heading, description);
+                taskList.append(empty);
+                return;
+            }
+
+            visibleTasks.forEach(task => {
+                const item = document.createElement("article");
+                item.className = "task-item";
+
+                const check = document.createElement("button");
+                check.className = "check-button";
+                check.type = "button";
+                check.textContent = task.completed ? "✓" : "";
+                check.setAttribute(
+                    "aria-label",
+                    task.completed ? "Marcar como pendente" : "Concluir tarefa"
+                );
+                check.addEventListener("click", () => toggleTask(task.id));
+
+                const content = document.createElement("div");
+                content.className = "task-content";
+
+                const title = document.createElement("span");
+                title.className = "task-title";
+                title.textContent = task.title;
+
+                if (task.completed) {
+                    title.classList.add("done");
+                }
+
+                const details = document.createElement("div");
+                details.className = "task-details";
+
+                const priority = document.createElement("span");
+                priority.className = `priority ${task.priority}`;
+                priority.textContent = {
+                    low: "Baixa",
+                    medium: "Média",
+                    high: "Alta"
+                }[task.priority] || "Média";
+
+                details.append(priority);
+
+                if (task.dueDate) {
+                    const date = document.createElement("span");
+                    date.className = "due-date";
+                    date.textContent = "Entrega: " + formatDate(task.dueDate);
+                    details.append(date);
+                }
+
+                content.append(title, details);
+
+                const remove = document.createElement("button");
+                remove.className = "delete-button";
+                remove.type = "button";
+                remove.textContent = "Excluir";
+                remove.setAttribute("aria-label", "Excluir " + task.title);
+                remove.addEventListener("click", () => deleteTask(task.id));
+
+                item.append(check, content, remove);
+                taskList.append(item);
+            });
+        }
+
+        taskForm.addEventListener("submit", addTask);
+
+        searchInput.addEventListener("input", event => {
+            searchTerm = event.target.value.toLowerCase().trim();
+            renderTasks();
+        });
+
+        document.querySelectorAll(".filter").forEach(button => {
+            button.addEventListener("click", () => {
+                currentFilter = button.dataset.filter;
+
+                document.querySelectorAll(".filter").forEach(filter => {
+                    filter.classList.toggle("active", filter === button);
+                });
+
+                renderTasks();
+            });
+        });
+
+        document.getElementById("clearCompleted")
+            .addEventListener("click", clearCompleted);
+
+        updateDate();
+        renderTasks();
+    </script>
 
 </body>
 </html>
