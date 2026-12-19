@@ -1,478 +1,140 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f6f8">
-  <title>TaskMaster — Organize sua rotina</title>
+  <title>TaskMaster — Seu espaço de produtividade</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-view="dashboard">
-        <span class="brand-icon">✓</span>
-        <span>Task<span class="brand-light">Master</span></span>
-      </a>
-
-      <div class="side-label">MENU PRINCIPAL</div>
-      <nav class="navigation">
-        <button class="nav-item active" data-view="dashboard"><span>▦</span> Visão geral</button>
-        <button class="nav-item" data-view="tasks"><span>☷</span> Minhas tarefas <span class="nav-count" id="navCount">0</span></button>
-        <button class="nav-item" data-view="calendar"><span>▣</span> Calendário</button>
-      </nav>
-
-      <div class="side-label category-heading">CATEGORIAS</div>
-      <nav class="navigation">
-        <button class="nav-item" data-category="Estudos"><span class="category-dot studies"></span> Estudos</button>
-        <button class="nav-item" data-category="Trabalho"><span class="category-dot work"></span> Trabalho</button>
-        <button class="nav-item" data-category="Pessoal"><span class="category-dot personal"></span> Pessoal</button>
-        <button class="nav-item" data-category="Outros"><span class="category-dot other"></span> Outros</button>
-      </nav>
-
-      <div class="sidebar-bottom">
-        <div class="tip-card">
-          <div class="tip-icon">✦</div>
-          <strong>Pequenos passos.</strong>
-          <p>Grandes resultados começam com uma tarefa de cada vez.</p>
-        </div>
-        <button class="nav-item theme-toggle" id="themeToggle"><span id="themeIcon">☾</span> <span id="themeText">Modo escuro</span></button>
-      </div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
-        <div class="breadcrumb">Workspace <span>/</span> <strong id="pageName">Visão geral</strong></div>
-        <div class="top-actions">
-          <span class="today-label" id="todayLabel"></span>
-          <div class="avatar">TM</div>
-        </div>
-      </header>
-
-      <div class="content">
-        <section class="view active-view" id="dashboardView">
-          <div class="welcome-row">
-            <div>
-              <div class="eyebrow">SEU ESPAÇO DE PRODUTIVIDADE</div>
-              <h1>Visão geral<span class="blue-dot">.</span></h1>
-              <p class="subtitle" id="welcomeText">Organize suas ideias e faça acontecer.</p>
-            </div>
-            <button class="primary-btn" id="quickAdd">＋ Nova tarefa</button>
-          </div>
-
-          <div class="stats-grid">
-            <article class="stat-card">
-              <div class="stat-top"><span>Total de tarefas</span><span class="stat-icon blue">☷</span></div>
-              <div class="stat-number" id="totalStat">0</div>
-              <div class="stat-foot">Tarefas cadastradas</div>
-            </article>
-            <article class="stat-card">
-              <div class="stat-top"><span>Concluídas</span><span class="stat-icon green">✓</span></div>
-              <div class="stat-number" id="doneStat">0</div>
-              <div class="stat-foot">Tarefas finalizadas</div>
-            </article>
-            <article class="stat-card">
-              <div class="stat-top"><span>Pendentes</span><span class="stat-icon orange">◷</span></div>
-              <div class="stat-number" id="pendingStat">0</div>
-              <div class="stat-foot">Ainda por fazer</div>
-            </article>
-            <article class="stat-card">
-              <div class="stat-top"><span>Vencidas</span><span class="stat-icon red">!</span></div>
-              <div class="stat-number" id="overdueStat">0</div>
-              <div class="stat-foot">Precisam de atenção</div>
-            </article>
-          </div>
-
-          <div class="dashboard-grid">
-            <section class="panel progress-panel">
-              <div class="panel-heading">
-                <div><h2>Seu progresso</h2><p>Acompanhe sua evolução</p></div>
-                <span class="soft-tag">GERAL</span>
-              </div>
-              <div class="progress-content">
-                <div class="progress-ring" id="progressRing">
-                  <div><strong id="progressPercent">0%</strong><span>concluído</span></div>
-                </div>
-                <div class="progress-info">
-                  <div class="progress-line"><span class="legend-dot green-bg"></span><span>Concluídas</span><strong id="progressDone">0</strong></div>
-                  <div class="progress-line"><span class="legend-dot gray-bg"></span><span>Pendentes</span><strong id="progressPending">0</strong></div>
-                  <p class="progress-message" id="progressMessage">Adicione sua primeira tarefa para começar!</p>
-                </div>
-              </div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-heading">
-                <div><h2>Resumo por categoria</h2><p>Onde estão suas tarefas</p></div>
-              </div>
-              <div class="category-summary" id="categorySummary"></div>
-            </section>
-          </div>
-
-          <section class="panel recent-panel">
-            <div class="panel-heading">
-              <div><h2>Próximas tarefas</h2><p>O que vem pela frente</p></div>
-              <button class="text-btn" data-view="tasks">Ver todas →</button>
-            </div>
-            <div id="upcomingTasks" class="task-list"></div>
-          </section>
-        </section>
-
-        <section class="view" id="tasksView">
-          <div class="welcome-row">
-            <div>
-              <div class="eyebrow">MANTENHA TUDO EM ORDEM</div>
-              <h1>Minhas tarefas<span class="blue-dot">.</span></h1>
-              <p class="subtitle">Tudo o que você precisa fazer, em um só lugar.</p>
-            </div>
-            <button class="primary-btn" id="addTaskBtn">＋ Nova tarefa</button>
-          </div>
-
-          <div class="task-toolbar">
-            <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar tarefas..."></div>
-            <select id="statusFilter" aria-label="Filtrar status">
-              <option value="all">Todos os status</option>
-              <option value="pending">Pendentes</option>
-              <option value="done">Concluídas</option>
-            </select>
-            <select id="priorityFilter" aria-label="Filtrar prioridade">
-              <option value="all">Todas as prioridades</option>
-              <option value="high">Alta prioridade</option>
-              <option value="medium">Média prioridade</option>
-              <option value="low">Baixa prioridade</option>
-            </select>
-          </div>
-          <div class="task-results-heading"><span id="taskResultsLabel">Todas as tarefas</span><span id="taskResultsCount">0 tarefas</span></div>
-          <div class="panel task-panel"><div id="allTasks" class="task-list"></div></div>
-        </section>
-
-        <section class="view" id="calendarView">
-          <div class="welcome-row">
-            <div>
-              <div class="eyebrow">PLANEJE SEUS DIAS</div>
-              <h1>Calendário<span class="blue-dot">.</span></h1>
-              <p class="subtitle">Visualize suas tarefas ao longo do mês.</p>
-            </div>
-            <button class="primary-btn" id="calendarAdd">＋ Nova tarefa</button>
-          </div>
-          <section class="panel calendar-panel">
-            <div class="calendar-header">
-              <div><h2 id="monthTitle"></h2><p>Suas tarefas organizadas por data</p></div>
-              <div class="calendar-controls">
-                <button class="icon-btn" id="prevMonth" aria-label="Mês anterior">←</button>
-                <button class="today-btn" id="todayBtn">Hoje</button>
-                <button class="icon-btn" id="nextMonth" aria-label="Próximo mês">→</button>
-              </div>
-            </div>
-            <div class="calendar-weekdays">
-              <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
-            </div>
-            <div class="calendar-days" id="calendarDays"></div>
-            <div class="calendar-selection">
-              <h3 id="selectedDateTitle">Tarefas do dia</h3>
-              <div id="selectedDateTasks" class="task-list"></div>
-            </div>
-          </section>
-        </section>
-      </div>
-    </main>
-  </div>
-
-  <div class="modal-backdrop" id="taskModal">
-    <div class="modal">
-      <div class="modal-heading">
-        <div><div class="eyebrow">ORGANIZE SUA ROTINA</div><h2 id="modalTitle">Nova tarefa</h2></div>
-        <button class="icon-btn close-modal" id="closeModal" aria-label="Fechar">×</button>
-      </div>
-      <form id="taskForm">
-        <label for="taskTitle">Nome da tarefa</label>
-        <input id="taskTitle" type="text" maxlength="100" placeholder="Ex.: Estudar matemática" required>
-        <label for="taskDescription">Descrição <span>(opcional)</span></label>
-        <textarea id="taskDescription" rows="3" maxlength="300" placeholder="Adicione alguns detalhes..."></textarea>
-        <div class="form-row">
-          <div><label for="taskCategory">Categoria</label>
-            <select id="taskCategory"><option>Estudos</option><option>Trabalho</option><option>Pessoal</option><option>Outros</option></select>
-          </div>
-          <div><label for="taskPriority">Prioridade</label>
-            <select id="taskPriority"><option value="low">Baixa</option><option value="medium" selected>Média</option><option value="high">Alta</option></select>
-          </div>
-        </div>
-        <label for="taskDate">Prazo</label>
-        <input id="taskDate" type="date">
-        <div class="modal-actions">
-          <button type="button" class="secondary-btn" id="cancelModal">Cancelar</button>
-          <button type="submit" class="primary-btn" id="saveTaskBtn">Salvar tarefa</button>
-        </div>
-      </form>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" data-view="dashboard"><span class="brand-icon">✓</span><span>Task<span class="brand-light">Master</span></span></a>
+    <div class="side-label">ESPAÇO DE TRABALHO</div>
+    <nav class="navigation">
+      <button class="nav-item active" data-view="dashboard"><span>▦</span> Visão geral</button>
+      <button class="nav-item" data-view="tasks"><span>☷</span> Minhas tarefas <span class="nav-count" id="navCount">0</span></button>
+      <button class="nav-item" data-view="calendar"><span>▣</span> Calendário</button>
+      <button class="nav-item" data-view="kanban"><span>▤</span> Quadro Kanban</button>
+      <button class="nav-item" data-view="timeline"><span>◷</span> Linha do tempo</button>
+    </nav>
+    <div class="side-label">INTELIGÊNCIA & FOCO</div>
+    <nav class="navigation">
+      <button class="nav-item" data-view="focus"><span>◎</span> Modo Foco</button>
+      <button class="nav-item" data-view="insights"><span>✦</span> Intelligence</button>
+      <button class="nav-item" data-view="missions"><span>⚑</span> Modo Missão</button>
+      <button class="nav-item" data-view="stats"><span>▥</span> Evolução & XP</button>
+    </nav>
+    <div class="side-label">CATEGORIAS</div>
+    <nav class="navigation">
+      <button class="nav-item" data-category="Estudos"><i class="category-dot studies"></i> Estudos</button>
+      <button class="nav-item" data-category="Trabalho"><i class="category-dot work"></i> Trabalho</button>
+      <button class="nav-item" data-category="Pessoal"><i class="category-dot personal"></i> Pessoal</button>
+      <button class="nav-item" data-category="Outros"><i class="category-dot other"></i> Outros</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="tip-card"><div class="tip-icon">✦</div><strong>Pequenos passos.</strong><p>Grandes resultados começam com uma tarefa de cada vez.</p></div>
+      <button class="nav-item theme-toggle" id="themeToggle"><span id="themeIcon">☾</span><span id="themeText">Modo escuro</span></button>
     </div>
-  </div>
+  </aside>
 
-  <div class="toast" id="toast"></div>
-  <script>
-    const $ = id => document.getElementById(id);
-    const STORAGE_KEY = "taskmaster_v2_tasks";
-    const THEME_KEY = "taskmaster_v2_theme";
-    const categories = ["Estudos", "Trabalho", "Pessoal", "Outros"];
-    const categoryColors = {Estudos:"#6689e8",Trabalho:"#a17bd6",Pessoal:"#e6a45d",Outros:"#8c9aa9"};
-    let tasks = [];
-    let editingId = null;
-    let currentView = "dashboard";
-    let selectedCategory = null;
-    let calendarDate = new Date();
-    let selectedDate = dateKey(new Date());
-    let toastTimer;
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+      <div class="breadcrumb">Workspace <span>/</span> <strong id="pageName">Visão geral</strong></div>
+      <div class="top-actions"><span class="today-label" id="todayLabel"></span><div class="avatar">TM</div></div>
+    </header>
 
-    function dateKey(date) {
-      const y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,"0"), d=String(date.getDate()).padStart(2,"0");
-      return `${y}-${m}-${d}`;
-    }
-    function safeDate(value) {
-      if(!value) return null;
-      const parts=value.split("-").map(Number);
-      return new Date(parts[0],parts[1]-1,parts[2]);
-    }
-    function formatDate(value) {
-      if(!value) return "Sem prazo";
-      return safeDate(value).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
-    }
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    }
-    function save() {
-      localStorage.setItem(STORAGE_KEY,JSON.stringify(tasks));
-      render();
-    }
-    function load() {
-      try {
-        const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
-        tasks=Array.isArray(saved)?saved:[];
-      } catch { tasks=[]; }
-      if(localStorage.getItem(THEME_KEY)==="dark") document.body.classList.add("dark");
-      updateThemeButton();
-      $("todayLabel").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});
-      const hour=new Date().getHours();
-      $("welcomeText").textContent=hour<12?"Bom dia! Organize suas ideias e faça acontecer.":hour<18?"Boa tarde! Um passo de cada vez.":"Boa noite! Que tal organizar o próximo dia?";
-      render();
-    }
-    function showToast(message) {
-      $("toast").textContent=message;
-      $("toast").classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
-    }
-    function updateThemeButton() {
-      const dark=document.body.classList.contains("dark");
-      $("themeIcon").textContent=dark?"☀":"☾";
-      $("themeText").textContent=dark?"Modo claro":"Modo escuro";
-    }
-    function setView(view,category=null) {
-      currentView=view;
-      selectedCategory=category;
-      document.querySelectorAll(".view").forEach(el=>el.classList.remove("active-view"));
-      $(view+"View").classList.add("active-view");
-      document.querySelectorAll(".nav-item").forEach(el=>el.classList.remove("active"));
-      const nav=document.querySelector(`[data-view="${view}"]`);
-      if(nav) nav.classList.add("active");
-      if(category) {
-        const catNav=document.querySelector(`[data-category="${category}"]`);
-        if(catNav) catNav.classList.add("active");
-      }
-      $("pageName").textContent=category||({dashboard:"Visão geral",tasks:"Minhas tarefas",calendar:"Calendário"}[view]);
-      $("sidebar").classList.remove("open");
-      if(view==="calendar") renderCalendar();
-      if(view==="tasks") renderAllTasks();
-      window.scrollTo({top:0,behavior:"smooth"});
-    }
-    function priorityLabel(p) { return ({high:"Alta",medium:"Média",low:"Baixa"}[p]||"Média"); }
-    function taskHTML(task) {
-      const overdue=!task.done&&task.date&&task.date<dateKey(new Date());
-      return `<article class="task-row ${task.done?"is-done":""}">
-        <button class="check-task ${task.done?"checked":""}" data-action="toggle" data-id="${task.id}" aria-label="Concluir tarefa">${task.done?"✓":""}</button>
-        <div class="task-main">
-          <strong>${escapeHTML(task.title)}</strong>
-          ${task.description?`<p>${escapeHTML(task.description)}</p>`:""}
-          <div class="task-meta">
-            <span class="category-pill"><i style="background:${categoryColors[task.category]||categoryColors.Outros}"></i>${escapeHTML(task.category)}</span>
-            <span class="priority-pill ${task.priority}">${priorityLabel(task.priority)}</span>
-            ${task.date?`<span class="date-pill ${overdue?"overdue":""}">◷ ${formatDate(task.date)}${overdue?" · Atrasada":""}</span>`:""}
-          </div>
+    <div class="content">
+      <section class="view active-view" id="dashboardView">
+        <div class="welcome-row"><div><div class="eyebrow">SEU ESPAÇO DE PRODUTIVIDADE</div><h1>Visão geral<span class="blue-dot">.</span></h1><p class="subtitle" id="welcomeText">Organize suas ideias e faça acontecer.</p></div><button class="primary-btn" id="quickAdd">＋ Nova tarefa</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total de tarefas</span><span class="stat-icon blue">☷</span></div><div class="stat-number" id="totalStat">0</div><div class="stat-foot">Tarefas cadastradas</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Concluídas</span><span class="stat-icon green">✓</span></div><div class="stat-number" id="doneStat">0</div><div class="stat-foot">Tarefas finalizadas</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Pendentes</span><span class="stat-icon orange">◷</span></div><div class="stat-number" id="pendingStat">0</div><div class="stat-foot">Ainda por fazer</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Vencidas</span><span class="stat-icon red">!</span></div><div class="stat-number" id="overdueStat">0</div><div class="stat-foot">Precisam de atenção</div></article>
         </div>
-        <div class="task-actions">
-          <button class="mini-action" data-action="edit" data-id="${task.id}" title="Editar">✎</button>
-          <button class="mini-action delete-action" data-action="delete" data-id="${task.id}" title="Excluir">×</button>
+        <div class="dashboard-grid">
+          <section class="panel progress-panel"><div class="panel-heading"><div><h2>Seu progresso</h2><p>Acompanhe sua evolução</p></div><span class="soft-tag">GERAL</span></div><div class="progress-content"><div class="progress-ring" id="progressRing"><div><strong id="progressPercent">0%</strong><span>concluído</span></div></div><div class="progress-info"><div class="progress-line"><span class="legend-dot green-bg"></span><span>Concluídas</span><strong id="progressDone">0</strong></div><div class="progress-line"><span class="legend-dot gray-bg"></span><span>Pendentes</span><strong id="progressPending">0</strong></div><p class="progress-message" id="progressMessage">Adicione sua primeira tarefa para começar!</p></div></div></section>
+          <section class="panel"><div class="panel-heading"><div><h2>Resumo por categoria</h2><p>Onde estão suas tarefas</p></div></div><div class="category-summary" id="categorySummary"></div></section>
         </div>
-      </article>`;
-    }
-    function emptyHTML(title,desc) {
-      return `<div class="empty-state"><div class="empty-icon">✓</div><strong>${title}</strong><p>${desc}</p></div>`;
-    }
-    function sortTasks(list) {
-      return [...list].sort((a,b)=>{
-        if(a.done!==b.done) return a.done?1:-1;
-        if(!a.date&&!b.date) return b.createdAt-a.createdAt;
-        if(!a.date) return 1;
-        if(!b.date) return -1;
-        return a.date.localeCompare(b.date);
-      });
-    }
-    function renderDashboard() {
-      const total=tasks.length, done=tasks.filter(t=>t.done).length, pending=total-done;
-      const overdue=tasks.filter(t=>!t.done&&t.date&&t.date<dateKey(new Date())).length;
-      const percent=total?Math.round(done/total*100):0;
-      $("totalStat").textContent=total;
-      $("doneStat").textContent=done;
-      $("pendingStat").textContent=pending;
-      $("overdueStat").textContent=overdue;
-      $("navCount").textContent=pending;
-      $("progressPercent").textContent=percent+"%";
-      $("progressRing").style.background=`conic-gradient(var(--green) ${percent*3.6}deg,var(--ring-bg) 0deg)`;
-      $("progressDone").textContent=done;
-      $("progressPending").textContent=pending;
-      $("progressMessage").textContent=total?(percent===100?"Incrível! Você concluiu tudo!":percent>=50?"Você está no caminho certo. Continue assim!":"Cada tarefa concluída é um avanço."):"Adicione sua primeira tarefa para começar!";
-      $("categorySummary").innerHTML=categories.map(cat=>{
-        const count=tasks.filter(t=>t.category===cat).length;
-        const width=total?count/total*100:0;
-        return `<div class="category-stat"><div class="category-stat-top"><span><i class="category-dot" style="background:${categoryColors[cat]}"></i>${cat}</span><strong>${count}</strong></div><div class="category-track"><span style="width:${width}%;background:${categoryColors[cat]}"></span></div></div>`;
-      }).join("");
-      const upcoming=sortTasks(tasks.filter(t=>!t.done)).slice(0,5);
-      $("upcomingTasks").innerHTML=upcoming.length?upcoming.map(taskHTML).join(""):emptyHTML("Tudo em dia!","Adicione uma tarefa para começar a se organizar.");
-    }
-    function renderAllTasks() {
-      const query=$("searchInput").value.trim().toLowerCase();
-      const status=$("statusFilter").value, priority=$("priorityFilter").value;
-      let filtered=tasks.filter(t=>
-        (!selectedCategory||t.category===selectedCategory)&&
-        (!query||(t.title+" "+t.description+" "+t.category).toLowerCase().includes(query))&&
-        (status==="all"||(status==="done"?t.done:!t.done))&&
-        (priority==="all"||t.priority===priority)
-      );
-      $("taskResultsLabel").textContent=selectedCategory||"Todas as tarefas";
-      $("taskResultsCount").textContent=`${filtered.length} ${filtered.length===1?"tarefa":"tarefas"}`;
-      $("allTasks").innerHTML=filtered.length?sortTasks(filtered).map(taskHTML).join(""):emptyHTML("Nenhuma tarefa encontrada","Tente mudar os filtros ou crie uma nova tarefa.");
-    }
-    function renderCalendar() {
-      const year=calendarDate.getFullYear(), month=calendarDate.getMonth();
-      $("monthTitle").textContent=calendarDate.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
-      const first=new Date(year,month,1).getDay();
-      const days=new Date(year,month+1,0).getDate();
-      const prevDays=new Date(year,month,0).getDate();
-      let html="";
-      for(let i=0;i<42;i++) {
-        let day, date, outside=false;
-        if(i<first) {day=prevDays-first+i+1;date=new Date(year,month-1,day);outside=true;}
-        else if(i>=first+days) {day=i-first-days+1;date=new Date(year,month+1,day);outside=true;}
-        else {day=i-first+1;date=new Date(year,month,day);}
-        const key=dateKey(date);
-        const dayTasks=tasks.filter(t=>t.date===key);
-        html+=`<button class="calendar-day ${outside?"outside":""} ${key===dateKey(new Date())?"is-today":""} ${key===selectedDate?"selected":""}" data-day="${key}">
-          <span>${day}</span><div class="calendar-dots">${dayTasks.slice(0,3).map(t=>`<i style="background:${t.done?"var(--green)":categoryColors[t.category]}"></i>`).join("")}</div>
-          ${dayTasks.length?`<small>${dayTasks.length}</small>`:""}
-        </button>`;
-      }
-      $("calendarDays").innerHTML=html;
-      renderSelectedDate();
-    }
-    function renderSelectedDate() {
-      $("selectedDateTitle").textContent=safeDate(selectedDate).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
-      const list=sortTasks(tasks.filter(t=>t.date===selectedDate));
-      $("selectedDateTasks").innerHTML=list.length?list.map(taskHTML).join(""):emptyHTML("Dia livre","Nenhuma tarefa cadastrada para esta data.");
-    }
-    function render() {
-      renderDashboard();
-      renderAllTasks();
-      if(currentView==="calendar") renderCalendar();
-    }
-    function openModal(task=null) {
-      editingId=task?task.id:null;
-      $("modalTitle").textContent=task?"Editar tarefa":"Nova tarefa";
-      $("saveTaskBtn").textContent=task?"Salvar alterações":"Salvar tarefa";
-      $("taskTitle").value=task?.title||"";
-      $("taskDescription").value=task?.description||"";
-      $("taskCategory").value=task?.category||"Estudos";
-      $("taskPriority").value=task?.priority||"medium";
-      $("taskDate").value=task?.date||"";
-      $("taskModal").classList.add("visible");
-      setTimeout(()=>$("taskTitle").focus(),100);
-    }
-    function closeModal() {
-      $("taskModal").classList.remove("visible");
-      $("taskForm").reset();
-      editingId=null;
-    }
-    $("taskForm").addEventListener("submit",e=>{
-      e.preventDefault();
-      const title=$("taskTitle").value.trim();
-      if(!title) return;
-      const data={
-        title,
-        description:$("taskDescription").value.trim(),
-        category:$("taskCategory").value,
-        priority:$("taskPriority").value,
-        date:$("taskDate").value
-      };
-      if(editingId!==null) {
-        const task=tasks.find(t=>t.id===editingId);
-        if(task) Object.assign(task,data);
-        showToast("Tarefa atualizada!");
-      } else {
-        tasks.push({id:Date.now(),...data,done:false,createdAt:Date.now()});
-        showToast("Tarefa criada com sucesso!");
-      }
-      closeModal();
-      save();
-    });
-    function handleTaskAction(button) {
-      const id=Number(button.dataset.id), action=button.dataset.action;
-      const task=tasks.find(t=>t.id===id);
-      if(!task) return;
-      if(action==="toggle") {
-        task.done=!task.done;
-        showToast(task.done?"Tarefa concluída!":"Tarefa reaberta.");
-        save();
-      } else if(action==="edit") openModal(task);
-      else if(action==="delete") {
-        if(confirm(`Excluir a tarefa "${task.title}"?`)) {
-          tasks=tasks.filter(t=>t.id!==id);
-          showToast("Tarefa excluída.");
-          save();
-        }
-      }
-    }
-    document.addEventListener("click",e=>{
-      const action=e.target.closest("[data-action]");
-      if(action) {handleTaskAction(action);return;}
-      const view=e.target.closest("[data-view]");
-      if(view) {e.preventDefault();setView(view.dataset.view);}
-      const category=e.target.closest("[data-category]");
-      if(category) setView("tasks",category.dataset.category);
-    });
-    $("quickAdd").onclick=$("addTaskBtn").onclick=$("calendarAdd").onclick=()=>openModal();
-    $("closeModal").onclick=$("cancelModal").onclick=closeModal;
-    $("taskModal").addEventListener("click",e=>{if(e.target===$("taskModal"))closeModal();});
-    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
-    $("searchInput").addEventListener("input",renderAllTasks);
-    $("statusFilter").addEventListener("change",renderAllTasks);
-    $("priorityFilter").addEventListener("change",renderAllTasks);
-    $("themeToggle").onclick=()=>{
-      document.body.classList.toggle("dark");
-      localStorage.setItem(THEME_KEY,document.body.classList.contains("dark")?"dark":"light");
-      updateThemeButton();
-    };
-    $("mobileMenu").onclick=()=>$("sidebar").classList.toggle("open");
-    $("prevMonth").onclick=()=>{calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()-1,1);renderCalendar();};
-    $("nextMonth").onclick=()=>{calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+1,1);renderCalendar();};
-    $("todayBtn").onclick=()=>{calendarDate=new Date();selectedDate=dateKey(new Date());renderCalendar();};
-    $("calendarDays").addEventListener("click",e=>{
-      const day=e.target.closest("[data-day]");
-      if(!day) return;
-      selectedDate=day.dataset.day;
-      calendarDate=safeDate(selectedDate);
-      renderCalendar();
-    });
-    load();
-  </script>
-</body>
-</html>
+        <section class="panel recent-panel"><div class="panel-heading"><div><h2>Próximas tarefas</h2><p>O que vem pela frente</p></div><button class="text-btn" data-view="tasks">Ver todas →</button></div><div id="upcomingTasks" class="task-list"></div></section>
+        <section class="panel smart-strip"><div class="smart-icon">✦</div><div><span class="eyebrow">INSIGHT DO TASKMASTER</span><h2 id="dashboardInsight">Seu próximo passo começa com uma tarefa.</h2><p id="dashboardInsightText">Cadastre tarefas para receber sugestões úteis.</p></div><button class="secondary-btn" data-view="insights">Ver análise</button></section>
+      </section>
+
+      <section class="view" id="tasksView">
+        <div class="welcome-row"><div><div class="eyebrow">MANTENHA TUDO EM ORDEM</div><h1>Minhas tarefas<span class="blue-dot">.</span></h1><p class="subtitle">Tudo o que você precisa fazer, em um só lugar.</p></div><button class="primary-btn" id="addTaskBtn">＋ Nova tarefa</button></div>
+        <div class="task-toolbar"><div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar tarefas..."></div><select id="statusFilter" aria-label="Filtrar status"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="done">Concluídas</option></select><select id="priorityFilter" aria-label="Filtrar prioridade"><option value="all">Todas as prioridades</option><option value="high">Alta prioridade</option><option value="medium">Média prioridade</option><option value="low">Baixa prioridade</option></select></div>
+        <div class="task-results-heading"><span id="taskResultsLabel">Todas as tarefas</span><span id="taskResultsCount">0 tarefas</span></div><div class="panel task-panel"><div id="allTasks" class="task-list"></div></div>
+      </section>
+
+      <section class="view" id="calendarView">
+        <div class="welcome-row"><div><div class="eyebrow">PLANEJE SEUS DIAS</div><h1>Calendário<span class="blue-dot">.</span></h1><p class="subtitle">Visualize suas tarefas ao longo do mês.</p></div><button class="primary-btn" id="calendarAdd">＋ Nova tarefa</button></div>
+        <section class="panel calendar-panel"><div class="calendar-header"><div><h2 id="monthTitle"></h2><p>Suas tarefas organizadas por data</p></div><div class="calendar-controls"><button class="icon-btn" id="prevMonth">←</button><button class="today-btn" id="todayBtn">Hoje</button><button class="icon-btn" id="nextMonth">→</button></div></div><div class="calendar-weekdays"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div><div class="calendar-days" id="calendarDays"></div><div class="calendar-selection"><h3 id="selectedDateTitle">Tarefas do dia</h3><div id="selectedDateTasks" class="task-list"></div></div></section>
+      </section>
+
+      <section class="view" id="focusView">
+        <div class="welcome-row"><div><div class="eyebrow">MENOS DISTRAÇÃO, MAIS PRESENÇA</div><h1>Modo Foco<span class="blue-dot">.</span></h1><p class="subtitle">Escolha uma tarefa e dedique sua atenção a ela.</p></div></div>
+        <div class="focus-layout"><section class="panel focus-main"><span class="soft-tag">SESSÃO DE FOCO</span><h2 id="focusTaskName">Escolha uma tarefa para começar</h2><p id="focusTaskDescription">Uma coisa de cada vez. Você consegue.</p><div class="focus-clock" id="focusClock">25:00</div><div class="focus-progress"><span id="focusProgressBar"></span></div><div class="focus-controls"><button class="primary-btn" id="focusStart">▶ Iniciar foco</button><button class="secondary-btn" id="focusReset">↺ Reiniciar</button></div><div class="focus-status" id="focusStatus">Pronto para começar</div></section><section class="panel focus-picker"><h2>Escolha sua tarefa</h2><p>Selecione uma tarefa pendente para sua sessão.</p><div id="focusTaskList" class="task-list"></div><div class="focus-note">Dica: uma sessão curta e sem distrações já pode ajudar bastante.</div></section></div>
+      </section>
+
+      <section class="view" id="insightsView">
+        <div class="welcome-row"><div><div class="eyebrow">ANÁLISE LOCAL DAS SUAS TAREFAS</div><h1>TaskMaster Intelligence<span class="blue-dot">.</span></h1><p class="subtitle">Sugestões calculadas com base nos seus prazos, prioridades e pendências.</p></div><button class="secondary-btn" id="refreshInsights">↻ Atualizar análise</button></div>
+        <div class="insight-grid" id="insightGrid"></div><section class="panel"><div class="panel-heading"><div><h2>Seu próximo passo recomendado</h2><p>Uma sugestão para ajudar a começar</p></div><span class="soft-tag">SUGESTÃO</span></div><div id="nextStep" class="next-step"></div></section>
+      </section>
+
+      <section class="view" id="missionsView">
+        <div class="welcome-row"><div><div class="eyebrow">TRANSFORME PLANOS EM CONQUISTAS</div><h1>Modo Missão<span class="blue-dot">.</span></h1><p class="subtitle">Reúna tarefas em uma missão e acompanhe seu progresso.</p></div><button class="primary-btn" id="createMission">＋ Criar missão</button></div>
+        <section class="panel mission-hero"><div class="mission-emblem">⚑</div><div><span class="eyebrow">SUA MISSÃO ATUAL</span><h2 id="missionName">Nenhuma missão ativa</h2><p id="missionDescription">Crie uma missão para agrupar suas próximas tarefas.</p></div><div class="mission-progress"><strong id="missionPercent">0%</strong><span>concluída</span></div></section>
+        <section class="panel"><div class="panel-heading"><div><h2>Etapas da missão</h2><p>Conclua tarefas para avançar.</p></div><span class="soft-tag" id="missionCount">0 ETAPAS</span></div><div id="missionTasks" class="task-list"></div></section>
+      </section>
+
+      <section class="view" id="kanbanView">
+        <div class="welcome-row"><div><div class="eyebrow">VISÃO VISUAL DO SEU TRABALHO</div><h1>Quadro Kanban<span class="blue-dot">.</span></h1><p class="subtitle">Arraste os cartões entre as colunas para organizar o andamento.</p></div><button class="primary-btn" data-add-task>＋ Nova tarefa</button></div>
+        <div class="kanban-board"><section class="kanban-column"><div class="kanban-title"><span class="kanban-dot todo"></span>A fazer <b id="todoCount">0</b></div><div class="kanban-list" id="todoColumn" data-stage="todo"></div></section><section class="kanban-column"><div class="kanban-title"><span class="kanban-dot doing"></span>Fazendo <b id="doingCount">0</b></div><div class="kanban-list" id="doingColumn" data-stage="doing"></div></section><section class="kanban-column"><div class="kanban-title"><span class="kanban-dot done"></span>Concluído <b id="doneCount">0</b></div><div class="kanban-list" id="doneColumn" data-stage="done"></div></section></div>
+      </section>
+
+      <section class="view" id="timelineView">
+        <div class="welcome-row"><div><div class="eyebrow">ENXERGUE O QUE VEM PELA FRENTE</div><h1>Linha do tempo<span class="blue-dot">.</span></h1><p class="subtitle">Suas tarefas em ordem cronológica.</p></div><button class="primary-btn" data-add-task>＋ Nova tarefa</button></div>
+        <section class="panel"><div class="panel-heading"><div><h2>Próximos compromissos</h2><p>Tarefas com prazo, da mais próxima à mais distante.</p></div></div><div id="timelineList" class="timeline-list"></div></section>
+      </section>
+
+      <section class="view" id="statsView">
+        <div class="welcome-row"><div><div class="eyebrow">CADA PASSO CONTA</div><h1>Evolução & XP<span class="blue-dot">.</span></h1><p class="subtitle">Acompanhe suas conquistas e sua consistência.</p></div></div>
+        <section class="panel level-panel"><div class="level-badge">✦</div><div class="level-copy"><span class="eyebrow">SEU NÍVEL ATUAL</span><h2 id="levelName">Iniciante</h2><p id="levelXp">0 XP acumulados</p><div class="xp-track"><span id="xpBar"></span></div><small id="xpNext">0 / 100 XP para o próximo nível</small></div><strong class="level-number" id="levelNumber">1</strong></section>
+        <div class="stats-grid extra-stats"><article class="stat-card"><div class="stat-top"><span>XP total</span><span class="stat-icon blue">✦</span></div><div class="stat-number" id="xpTotal">0</div><div class="stat-foot">Pontos conquistados</div></article><article class="stat-card"><div class="stat-top"><span>Tarefas concluídas</span><span class="stat-icon green">✓</span></div><div class="stat-number" id="completedTotal">0</div><div class="stat-foot">Pequenas vitórias</div></article><article class="stat-card"><div class="stat-top"><span>Sequência atual</span><span class="stat-icon orange">⚡</span></div><div class="stat-number" id="streakTotal">0</div><div class="stat-foot">Dias ativos seguidos</div></article><article class="stat-card"><div class="stat-top"><span>Missões</span><span class="stat-icon red">⚑</span></div><div class="stat-number" id="missionsTotal">0</div><div class="stat-foot">Missões criadas</div></article></div>
+        <section class="panel"><div class="panel-heading"><div><h2>Mapa de consistência</h2><p>Seus dias com tarefas concluídas nos últimos meses.</p></div></div><div class="heatmap-legend"><span>Menos</span><i class="heat h0"></i><i class="heat h1"></i><i class="heat h2"></i><i class="heat h3"></i><i class="heat h4"></i><span>Mais</span></div><div id="heatmap" class="heatmap"></div></section>
+        <section class="panel replay-panel"><div><span class="eyebrow">RESUMO DOS ÚLTIMOS 7 DIAS</span><h2>Replay da semana</h2><p id="replayText">Sua semana começa com o próximo passo.</p></div><div class="replay-number"><strong id="weeklyDone">0</strong><span>tarefas concluídas</span></div></section>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="taskModal"><div class="modal"><div class="modal-heading"><div><div class="eyebrow">ORGANIZE SUA ROTINA</div><h2 id="modalTitle">Nova tarefa</h2></div><button class="icon-btn close-modal" id="closeModal">×</button></div><form id="taskForm"><label for="taskTitle">Nome da tarefa</label><input id="taskTitle" type="text" maxlength="100" placeholder="Ex.: Estudar matemática" required><label for="taskDescription">Descrição <span>(opcional)</span></label><textarea id="taskDescription" rows="3" maxlength="300" placeholder="Adicione alguns detalhes..."></textarea><div class="form-row"><div><label for="taskCategory">Categoria</label><select id="taskCategory"><option>Estudos</option><option>Trabalho</option><option>Pessoal</option><option>Outros</option></select></div><div><label for="taskPriority">Prioridade</label><select id="taskPriority"><option value="low">Baixa</option><option value="medium" selected>Média</option><option value="high">Alta</option></select></div></div><label for="taskDate">Prazo</label><input id="taskDate" type="date"><div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancelar</button><button type="submit" class="primary-btn" id="saveTaskBtn">Salvar tarefa</button></div></form></div></div>
+
+<div class="modal-backdrop" id="missionModal"><div class="modal"><div class="modal-heading"><div><div class="eyebrow">NOVO DESAFIO</div><h2>Criar missão</h2></div><button class="icon-btn" id="closeMission">×</button></div><form id="missionForm"><label for="missionTitleInput">Nome da missão</label><input id="missionTitleInput" maxlength="70" placeholder="Ex.: Semana de estudos" required><label for="missionDescInput">Objetivo</label><textarea id="missionDescInput" rows="2" maxlength="180" placeholder="O que você quer alcançar?"></textarea><p class="form-hint">As tarefas pendentes atuais serão adicionadas como etapas.</p><div class="modal-actions"><button type="button" class="secondary-btn" id="cancelMission">Cancelar</button><button type="submit" class="primary-btn">Iniciar missão</button></div></form></div></div>
+
+<div class="command-backdrop" id="commandBackdrop"><div class="command-box"><div class="command-search"><span>⌕</span><input id="commandInput" placeholder="O que você quer fazer?"></div><div class="command-hint">ATALHOS E AÇÕES</div><div id="commandResults"></div><div class="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> selecionar</span><span><kbd>Esc</kbd> fechar</span></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = "taskmaster_v2_tasks";
+  const THEME_KEY = "taskmaster_v2_theme";
+  const XP_KEY = "taskmaster_v3_xp";
+  const MISSION_KEY = "taskmaster_v3_mission";
+  const categories = ["Estudos","Trabalho","Pessoal","Outros"];
+  const categoryColors = {Estudos:"#6689e8",Trabalho:"#a17bd6",Pessoal:"#e6a45d",Outros:"#8c9aa9"};
+  const viewNames = {dashboard:"Visão geral",tasks:"Minhas tarefas",calendar:"Calendário",focus:"Modo Foco",insights:"TaskMaster Intelligence",missions:"Modo Missão",kanban:"Quadro Kanban",timeline:"Linha do tempo",stats:"Evolução & XP"};
+  let tasks=[], editingId=null, currentView="dashboard", selectedCategory=null;
+  let calendarDate=new Date(), selectedDate=dateKey(new Date()), toastTimer;
+  let xp=0, mission=null, focusTaskId=null, focusSeconds=25*60, focusRemaining=25*60, focusRunning=false, focusInterval=null, commandIndex=0;
+
+  function dateKey(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return `${y}-${m}-${d}`;}
