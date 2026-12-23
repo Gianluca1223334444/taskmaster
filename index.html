@@ -1,582 +1,84 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TaskMaster — Organize sua vida</title>
-
-  <!-- ÍCONE DA ABA DO NAVEGADOR -->
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3">
-
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-icon">T</div>
-      <span>TaskMaster</span>
-    </div>
-
-    <div class="menu-label">MENU PRINCIPAL</div>
-    <nav>
-      <button class="nav-item active" data-view="overview">◫ <span>Visão geral</span></button>
-      <button class="nav-item" data-view="tasks">☷ <span>Minhas tarefas</span></button>
-      <button class="nav-item" data-view="calendar">▦ <span>Calendário</span></button>
-      <button class="nav-item" data-view="focus">◷ <span>Modo foco</span></button>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <button class="nav-item" id="themeButton">☾ <span>Alternar tema</span></button>
-      <div class="profile">
-        <div class="avatar">G</div>
-        <div>
-          <strong>Meu espaço</strong>
-          <small>Plano pessoal</small>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <main class="main">
-    <header class="topbar">
-      <button class="mobile-menu" id="mobileMenu">☰</button>
-      <div>
-        <div class="breadcrumb">WORKSPACE / <span id="pageName">VISÃO GERAL</span></div>
-        <h1 id="pageTitle">Visão geral</h1>
-      </div>
-      <button class="primary-button" id="openTask">＋ Nova tarefa</button>
-    </header>
-
-    <section class="view active-view" id="overview">
-      <div class="welcome">
-        <div>
-          <span class="eyebrow">SEU ESPAÇO DE PRODUTIVIDADE</span>
-          <h2>Vamos fazer acontecer.</h2>
-          <p>Organize suas ideias, acompanhe seu progresso e conquiste seus objetivos.</p>
-        </div>
-        <div class="welcome-decoration">✦</div>
-      </div>
-
-      <div class="stats">
-        <article class="stat-card">
-          <span class="stat-label">Total de tarefas</span>
-          <strong id="totalStat">0</strong>
-          <small>Tarefas cadastradas</small>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Concluídas</span>
-          <strong id="doneStat">0</strong>
-          <small>Tarefas finalizadas</small>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Pendentes</span>
-          <strong id="pendingStat">0</strong>
-          <small>Aguardando conclusão</small>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Progresso geral</span>
-          <strong id="progressStat">0%</strong>
-          <div class="progress-track"><div id="progressBar"></div></div>
-        </article>
-      </div>
-
-      <div class="content-grid">
-        <article class="panel">
-          <div class="panel-heading">
-            <div>
-              <h3>Suas tarefas</h3>
-              <p>O que precisa da sua atenção?</p>
-            </div>
-            <button class="text-button" data-go="tasks">Ver todas →</button>
-          </div>
-          <div id="dashboardTasks" class="task-list"></div>
-        </article>
-
-        <article class="panel">
-          <div class="panel-heading">
-            <div>
-              <h3>Seu progresso</h3>
-              <p>Resumo da sua produtividade</p>
-            </div>
-          </div>
-          <div class="progress-circle" id="progressCircle">
-            <div>
-              <strong id="circlePercent">0%</strong>
-              <small>concluído</small>
-            </div>
-          </div>
-          <p class="progress-message" id="progressMessage">Comece adicionando uma tarefa!</p>
-        </article>
-      </div>
-
-      <article class="panel">
-        <div class="panel-heading">
-          <div>
-            <h3>Atividade recente</h3>
-            <p>Suas últimas tarefas atualizadas</p>
-          </div>
-        </div>
-        <div id="recentTasks" class="task-list"></div>
-      </article>
-    </section>
-
-    <section class="view" id="tasks">
-      <div class="section-intro">
-        <h2>Minhas tarefas</h2>
-        <p>Gerencie tudo o que você precisa fazer.</p>
-      </div>
-      <div class="filters">
-        <input type="search" id="searchInput" placeholder="Pesquisar tarefas...">
-        <select id="filterStatus">
-          <option value="all">Todas</option>
-          <option value="pending">Pendentes</option>
-          <option value="done">Concluídas</option>
-        </select>
-        <select id="filterPriority">
-          <option value="all">Todas as prioridades</option>
-          <option value="high">Alta</option>
-          <option value="medium">Média</option>
-          <option value="low">Baixa</option>
-        </select>
-      </div>
-      <div id="allTasks" class="task-list full-list"></div>
-    </section>
-
-    <section class="view" id="calendar">
-      <div class="section-intro">
-        <h2>Calendário</h2>
-        <p>Veja suas tarefas organizadas por data.</p>
-      </div>
-      <div class="calendar-controls">
-        <button class="secondary-button" id="prevMonth">←</button>
-        <h3 id="calendarTitle"></h3>
-        <button class="secondary-button" id="nextMonth">→</button>
-      </div>
-      <div class="calendar-grid" id="calendarGrid"></div>
-      <div class="panel calendar-day-panel">
-        <h3 id="selectedDateTitle">Selecione um dia</h3>
-        <div id="calendarTasks" class="task-list"></div>
-      </div>
-    </section>
-
-    <section class="view" id="focus">
-      <div class="section-intro">
-        <h2>Modo foco</h2>
-        <p>Reserve um tempo para se concentrar em uma atividade.</p>
-      </div>
-      <div class="focus-panel">
-        <span class="eyebrow">SEU TEMPO DE CONCENTRAÇÃO</span>
-        <div class="timer" id="timer">25:00</div>
-        <p id="timerStatus">Pronto para começar?</p>
-        <div class="timer-buttons">
-          <button class="primary-button" id="startTimer">Começar</button>
-          <button class="secondary-button" id="resetTimer">Reiniciar</button>
-        </div>
-        <div class="timer-presets">
-          <button class="preset active" data-minutes="25">25 min</button>
-          <button class="preset" data-minutes="15">15 min</button>
-          <button class="preset" data-minutes="5">5 min</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div class="modal-overlay" id="taskModal">
-    <div class="modal">
-      <div class="modal-heading">
-        <div>
-          <span class="eyebrow">ORGANIZAÇÃO</span>
-          <h2 id="modalTitle">Nova tarefa</h2>
-        </div>
-        <button class="close-button" id="closeModal">✕</button>
-      </div>
-
-      <form id="taskForm">
-        <label for="taskName">Nome da tarefa</label>
-        <input id="taskName" type="text" placeholder="Ex: Estudar programação" required maxlength="100">
-
-        <label for="taskDescription">Descrição</label>
-        <textarea id="taskDescription" placeholder="Detalhes da tarefa..." rows="3"></textarea>
-
-        <div class="form-row">
-          <div>
-            <label for="taskPriority">Prioridade</label>
-            <select id="taskPriority">
-              <option value="low">Baixa</option>
-              <option value="medium" selected>Média</option>
-              <option value="high">Alta</option>
-            </select>
-          </div>
-          <div>
-            <label for="taskDate">Data</label>
-            <input id="taskDate" type="date">
-          </div>
-        </div>
-
-        <button type="submit" class="primary-button submit-button">Salvar tarefa</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const $ = id => document.getElementById(id);
-    const STORAGE_KEY = "taskmaster_complete_tasks";
-    const THEME_KEY = "taskmaster_complete_theme";
-
-    let tasks = [];
-    let editingId = null;
-    let calendarDate = new Date();
-    let selectedDate = new Date().toISOString().slice(0, 10);
-    let timerSeconds = 25 * 60;
-    let timerInterval = null;
-    let timerRunning = false;
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      tasks = Array.isArray(saved) ? saved : [];
-    } catch {
-      tasks = [];
-    }
-
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-      render();
-    }
-
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;",
-        '"': "&quot;", "'": "&#039;"
-      })[char]);
-    }
-
-    function formatDate(date) {
-      if (!date) return "Sem data";
-      const [year, month, day] = date.split("-");
-      return `${day}/${month}/${year}`;
-    }
-
-    function priorityName(priority) {
-      return { high: "Alta", medium: "Média", low: "Baixa" }[priority] || "Média";
-    }
-
-    function showToast(message) {
-      const toast = $("toast");
-      toast.textContent = message;
-      toast.classList.add("show");
-      clearTimeout(showToast.timeout);
-      showToast.timeout = setTimeout(() => toast.classList.remove("show"), 2500);
-    }
-
-    function renderTask(task, compact = false) {
-      return `
-        <div class="task-item ${task.done ? "completed" : ""}">
-          <button class="check-button ${task.done ? "checked" : ""}" data-toggle="${task.id}" aria-label="Concluir tarefa">${task.done ? "✓" : ""}</button>
-          <div class="task-info">
-            <strong>${escapeHTML(task.name)}</strong>
-            ${compact ? "" : `<small>${escapeHTML(task.description || "Sem descrição")}</small>`}
-            <div class="task-meta">
-              <span class="priority ${task.priority}">${priorityName(task.priority)}</span>
-              <span>◷ ${formatDate(task.date)}</span>
-            </div>
-          </div>
-          <div class="task-actions">
-            <button data-edit="${task.id}" title="Editar">✎</button>
-            <button data-delete="${task.id}" title="Excluir">×</button>
-          </div>
-        </div>`;
-    }
-
-    function render() {
-      const total = tasks.length;
-      const done = tasks.filter(task => task.done).length;
-      const pending = total - done;
-      const percent = total ? Math.round(done / total * 100) : 0;
-
-      $("totalStat").textContent = total;
-      $("doneStat").textContent = done;
-      $("pendingStat").textContent = pending;
-      $("progressStat").textContent = percent + "%";
-      $("progressBar").style.width = percent + "%";
-      $("circlePercent").textContent = percent + "%";
-      $("progressCircle").style.background =
-        `conic-gradient(var(--accent) ${percent * 3.6}deg, var(--surface-2) 0deg)`;
-
-      $("progressMessage").textContent = total
-        ? percent === 100 ? "Incrível! Todas as tarefas concluídas!" : `${pending} tarefa(s) esperando por você.`
-        : "Comece adicionando uma tarefa!";
-
-      const sorted = [...tasks].sort((a, b) =>
-        Number(a.done) - Number(b.done) || (a.date || "").localeCompare(b.date || "")
-      );
-
-      $("dashboardTasks").innerHTML = sorted.length
-        ? sorted.slice(0, 5).map(task => renderTask(task, true)).join("")
-        : '<div class="empty-state">✦<strong>Nenhuma tarefa ainda</strong><span>Adicione sua primeira tarefa para começar.</span></div>';
-
-      $("recentTasks").innerHTML = tasks.length
-        ? [...tasks].slice(-4).reverse().map(task => renderTask(task, true)).join("")
-        : '<div class="empty-state">Sua atividade aparecerá aqui.</div>';
-
-      const search = $("searchInput").value.toLowerCase();
-      const status = $("filterStatus").value;
-      const priority = $("filterPriority").value;
-
-      const filtered = sorted.filter(task =>
-        task.name.toLowerCase().includes(search) &&
-        (status === "all" || (status === "done" ? task.done : !task.done)) &&
-        (priority === "all" || task.priority === priority)
-      );
-
-      $("allTasks").innerHTML = filtered.length
-        ? filtered.map(task => renderTask(task)).join("")
-        : '<div class="empty-state">☷<strong>Nenhuma tarefa encontrada</strong><span>Tente mudar os filtros ou criar uma nova tarefa.</span></div>';
-
-      renderCalendar();
-    }
-
-    function openModal(task = null) {
-      editingId = task ? task.id : null;
-      $("modalTitle").textContent = task ? "Editar tarefa" : "Nova tarefa";
-      $("taskName").value = task?.name || "";
-      $("taskDescription").value = task?.description || "";
-      $("taskPriority").value = task?.priority || "medium";
-      $("taskDate").value = task?.date || new Date().toISOString().slice(0, 10);
-      $("taskModal").classList.add("open");
-      $("taskName").focus();
-    }
-
-    function closeModal() {
-      $("taskModal").classList.remove("open");
-      $("taskForm").reset();
-      editingId = null;
-    }
-
-    $("taskForm").addEventListener("submit", event => {
-      event.preventDefault();
-
-      const name = $("taskName").value.trim();
-      if (!name) return;
-
-      const data = {
-        name,
-        description: $("taskDescription").value.trim(),
-        priority: $("taskPriority").value,
-        date: $("taskDate").value
-      };
-
-      if (editingId !== null) {
-        const task = tasks.find(item => item.id === editingId);
-        if (task) Object.assign(task, data);
-        showToast("Tarefa atualizada!");
-      } else {
-        tasks.push({
-          id: Date.now(),
-          ...data,
-          done: false,
-          createdAt: new Date().toISOString()
-        });
-        showToast("Tarefa criada!");
-      }
-
-      closeModal();
-      save();
-    });
-
-    document.addEventListener("click", event => {
-      const toggle = event.target.closest("[data-toggle]");
-      const edit = event.target.closest("[data-edit]");
-      const remove = event.target.closest("[data-delete]");
-
-      if (toggle) {
-        const task = tasks.find(item => item.id === Number(toggle.dataset.toggle));
-        if (task) {
-          task.done = !task.done;
-          showToast(task.done ? "Tarefa concluída!" : "Tarefa reaberta!");
-          save();
-        }
-      }
-
-      if (edit) {
-        const task = tasks.find(item => item.id === Number(edit.dataset.edit));
-        if (task) openModal(task);
-      }
-
-      if (remove) {
-        const id = Number(remove.dataset.delete);
-        if (confirm("Deseja excluir esta tarefa?")) {
-          tasks = tasks.filter(task => task.id !== id);
-          save();
-          showToast("Tarefa excluída.");
-        }
-      }
-
-      const go = event.target.closest("[data-go]");
-      if (go) navigate(go.dataset.go);
-    });
-
-    function navigate(view) {
-      document.querySelectorAll(".view").forEach(section => section.classList.remove("active-view"));
-      document.querySelectorAll(".nav-item[data-view]").forEach(button => button.classList.remove("active"));
-
-      $(view).classList.add("active-view");
-      document.querySelector(`[data-view="${view}"]`).classList.add("active");
-
-      const names = {
-        overview: ["Visão geral", "VISÃO GERAL"],
-        tasks: ["Minhas tarefas", "TAREFAS"],
-        calendar: ["Calendário", "CALENDÁRIO"],
-        focus: ["Modo foco", "MODO FOCO"]
-      };
-
-      $("pageTitle").textContent = names[view][0];
-      $("pageName").textContent = names[view][1];
-      $("sidebar").classList.remove("mobile-open");
-    }
-
-    document.querySelectorAll("[data-view]").forEach(button => {
-      button.addEventListener("click", () => navigate(button.dataset.view));
-    });
-
-    $("openTask").addEventListener("click", () => openModal());
-    $("closeModal").addEventListener("click", closeModal);
-    $("taskModal").addEventListener("click", event => {
-      if (event.target === $("taskModal")) closeModal();
-    });
-
-    $("searchInput").addEventListener("input", render);
-    $("filterStatus").addEventListener("change", render);
-    $("filterPriority").addEventListener("change", render);
-
-    $("themeButton").addEventListener("click", () => {
-      const dark = document.body.classList.toggle("dark");
-      localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
-    });
-
-    if (localStorage.getItem(THEME_KEY) === "dark") {
-      document.body.classList.add("dark");
-    }
-
-    $("mobileMenu").addEventListener("click", () => {
-      $("sidebar").classList.toggle("mobile-open");
-    });
-
-    function renderCalendar() {
-      const year = calendarDate.getFullYear();
-      const month = calendarDate.getMonth();
-      const firstDay = new Date(year, month, 1).getDay();
-      const days = new Date(year, month + 1, 0).getDate();
-      const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-
-      $("calendarTitle").textContent = `${monthNames[month]} ${year}`;
-
-      const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-      let html = weekdays.map(day => `<div class="calendar-weekday">${day}</div>`).join("");
-
-      for (let i = 0; i < firstDay; i++) html += '<div class="calendar-day empty"></div>';
-
-      for (let day = 1; day <= days; day++) {
-        const date = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-        const hasTasks = tasks.some(task => task.date === date);
-        html += `<button class="calendar-day ${date === selectedDate ? "selected" : ""} ${hasTasks ? "has-task" : ""}" data-date="${date}">${day}<span>${hasTasks ? "•" : ""}</span></button>`;
-      }
-
-      $("calendarGrid").innerHTML = html;
-      renderCalendarDay();
-    }
-
-    function renderCalendarDay() {
-      $("selectedDateTitle").textContent = `Tarefas de ${formatDate(selectedDate)}`;
-      const dayTasks = tasks.filter(task => task.date === selectedDate);
-      $("calendarTasks").innerHTML = dayTasks.length
-        ? dayTasks.map(task => renderTask(task, true)).join("")
-        : '<div class="empty-state">Nenhuma tarefa para este dia.</div>';
-    }
-
-    $("calendarGrid").addEventListener("click", event => {
-      const button = event.target.closest("[data-date]");
-      if (!button) return;
-      selectedDate = button.dataset.date;
-      renderCalendar();
-    });
-
-    $("prevMonth").addEventListener("click", () => {
-      calendarDate.setMonth(calendarDate.getMonth() - 1);
-      renderCalendar();
-    });
-
-    $("nextMonth").addEventListener("click", () => {
-      calendarDate.setMonth(calendarDate.getMonth() + 1);
-      renderCalendar();
-    });
-
-    function updateTimer() {
-      const minutes = Math.floor(timerSeconds / 60);
-      const seconds = timerSeconds % 60;
-      $("timer").textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-    }
-
-    function stopTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerRunning = false;
-      $("startTimer").textContent = "Continuar";
-    }
-
-    $("startTimer").addEventListener("click", () => {
-      if (timerRunning) {
-        stopTimer();
-        $("timerStatus").textContent = "Pausa realizada.";
-        return;
-      }
-
-      if (timerSeconds <= 0) {
-        timerSeconds = Number(document.querySelector(".preset.active").dataset.minutes) * 60;
-      }
-
-      timerRunning = true;
-      $("startTimer").textContent = "Pausar";
-      $("timerStatus").textContent = "Concentre-se no que importa.";
-
-      timerInterval = setInterval(() => {
-        timerSeconds--;
-        updateTimer();
-
-        if (timerSeconds <= 0) {
-          stopTimer();
-          $("timerStatus").textContent = "Sessão finalizada! Bom trabalho!";
-          $("startTimer").textContent = "Começar novamente";
-          showToast("Parabéns! Você concluiu sua sessão de foco.");
-        }
-      }, 1000);
-    });
-
-    $("resetTimer").addEventListener("click", () => {
-      stopTimer();
-      timerSeconds = Number(document.querySelector(".preset.active").dataset.minutes) * 60;
-      updateTimer();
-      $("startTimer").textContent = "Começar";
-      $("timerStatus").textContent = "Pronto para começar?";
-    });
-
-    document.querySelectorAll(".preset").forEach(button => {
-      button.addEventListener("click", () => {
-        document.querySelectorAll(".preset").forEach(item => item.classList.remove("active"));
-        button.classList.add("active");
-        stopTimer();
-        timerSeconds = Number(button.dataset.minutes) * 60;
-        updateTimer();
-        $("startTimer").textContent = "Começar";
-        $("timerStatus").textContent = "Pronto para começar?";
-      });
-    });
-
-    render();
-    updateTimer();
-  </script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRAND CITY</title>
+<style>
+:root{--cyan:#71e7ff;--gold:#ffc52b}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#071018;color:#fff;font-family:Arial,sans-serif}canvas{display:block}#game{position:absolute;inset:0}.hidden{display:none!important}.screen{position:absolute;z-index:30;inset:0}.center{display:flex;flex-direction:column;align-items:center;justify-content:center}#menu{background:radial-gradient(circle at 68% 38%,rgba(75,143,167,.25),transparent 28%),linear-gradient(125deg,#101c29,#050708 68%)}.logo{text-align:center;transform:skew(-8deg);letter-spacing:-7px;text-shadow:0 8px 28px #000}.grand{display:block;font-size:clamp(58px,10vw,112px);line-height:.75;font-weight:950}.city{display:block;font-size:clamp(32px,5vw,58px);letter-spacing:18px;margin-left:18px;color:var(--gold)}.tag{display:block;transform:skew(8deg);letter-spacing:5px;font-size:11px;color:#bac7d0;margin:18px}.menuBox{width:min(340px,78vw);margin-top:38px}.menuBtn{width:100%;height:48px;margin:7px 0;border:1px solid rgba(255,255,255,.12);background:rgba(10,16,23,.78);color:#fff;text-align:left;padding:0 18px;text-transform:uppercase;letter-spacing:2px;font-weight:800;cursor:pointer}.menuBtn.primary{border-color:var(--cyan);color:var(--cyan);background:linear-gradient(90deg,rgba(113,231,255,.2),rgba(10,16,23,.78))}.menuBtn:hover{transform:translateX(6px)}#hud{position:absolute;z-index:12;inset:0;pointer-events:none}.location{position:absolute;left:28px;top:22px}.location b{display:block;font-size:21px;letter-spacing:3px}.location span{font-size:11px;letter-spacing:2px;color:#b1bec6}.money{position:absolute;right:28px;top:20px;text-align:right;font-size:24px;font-weight:900}.money small{display:block;color:#91a39c;font-size:10px;letter-spacing:2px}.wanted{position:absolute;right:28px;top:66px;font-size:24px}#mapWrap{position:absolute;left:24px;bottom:24px;width:190px;height:190px;border:2px solid rgba(255,255,255,.28);border-radius:50%;overflow:hidden;background:rgba(5,10,14,.78)}#map{width:100%;height:100%}.mission{position:absolute;right:28px;bottom:32px;width:min(330px,38vw);border-left:3px solid var(--gold);background:rgba(7,12,18,.88);padding:13px 16px;text-transform:uppercase}.mission small{display:block;color:var(--gold);letter-spacing:2px;font-size:10px}.mission b{display:block;margin-top:5px;font-size:14px}.mission span{display:block;margin-top:5px;color:#b8c5cd;font-size:11px}.prompt{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);padding:10px 16px;border:1px solid rgba(255,255,255,.2);background:rgba(4,8,12,.88);font-size:12px;text-transform:uppercase}.key{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-right:8px;border:1px solid #fff;border-radius:3px;background:#fff;color:#111;font-weight:bold}#modal{position:absolute;z-index:25;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,5,8,.72);backdrop-filter:blur(8px)}.panel{width:min(680px,88vw);max-height:82vh;overflow:auto;border:1px solid rgba(255,255,255,.14);background:rgba(8,13,20,.92);box-shadow:0 20px 80px #000}.panelHead{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.1)}.panelHead h2{margin:0;text-transform:uppercase;letter-spacing:3px}.close{width:34px;height:34px;border:1px solid #567;color:#fff;background:transparent}.panelBody{padding:18px 22px}.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);padding:12px}.card button{width:100%;height:34px;margin-top:10px;border:0;background:var(--cyan);color:#061018;font-weight:900;text-transform:uppercase}#loading{position:absolute;z-index:40;inset:0;background:#06090d}.loadingText{position:absolute;bottom:92px;left:10%;letter-spacing:4px;font-size:11px;text-transform:uppercase}.loadingLine{position:absolute;bottom:80px;left:10%;width:80%;height:2px;background:#ffffff1f}.loadingLine i{display:block;width:0;height:100%;background:var(--cyan);transition:.3s}#toast{position:absolute;z-index:20;top:105px;left:50%;transform:translate(-50%, -130px);padding:11px 18px;background:rgba(6,11,15,.92);border-bottom:2px solid var(--cyan);font-size:12px;text-transform:uppercase;transition:.35s}#toast.show{transform:translate(-50%,0)}@media(max-width:700px){#mapWrap{width:140px;height:140px}.mission{width:250px}.cards{grid-template-columns:1fr}}
+</style></head><body>
+<div id="loading"><div class="loadingText">Carregando Grand City</div><div class="loadingLine"><i id="loadBar"></i></div></div>
+<div id="game"></div>
+<section id="menu" class="screen center"><div class="logo"><span class="grand">GRAND</span><span class="city">CITY</span><span class="tag">WORLD OF POSSIBILITY</span></div><div class="menuBox"><button class="menuBtn primary" id="newGame">Novo jogo</button><button class="menuBtn" id="continueGame">Continuar</button><button class="menuBtn" id="settings">Configurações</button></div></section>
+<div id="hud" class="hidden"><div class="location"><b id="district">DOWNTOWN</b><span id="clock">06:20</span></div><div class="money"><small>DINHEIRO</small><span id="money">$ 2,500</span></div><div class="wanted" id="wanted"></div><div id="mapWrap"><canvas id="map" width="190" height="190"></canvas></div><div class="mission"><small id="missionName">MISSÃO ATIVA</small><b id="missionTitle">Primeira volta</b><span id="missionObjective">Vá até o marcador amarelo</span></div><div class="prompt hidden" id="prompt"></div><div id="toast"></div></div>
+<div id="modal" class="hidden"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+const $=s=>document.querySelector(s), saveKey='grand-city-save-v1';
+const state={money:2500,wanted:0,mission:0,owned:['Commuter'],day:.22,rain:false};
+let scene,camera,renderer,clock,player,currentCar,started=false,paused=true,keys={},yaw=0,pitch=.42;
+const traffic=[],npcs=[],police=[],cars=[],colliders=[],shops=[];
+function mat(c,r=.75,m=.05){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m})}
+function box(w,h,d,m,x=0,y=h/2,z=0,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x6c91ad);scene.fog=new THREE.FogExp2(0x7e9dac,.0027);
+ camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,900);camera.position.set(0,12,18);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;$('#game').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xbad8ef,0x1b241d,1.65));const sun=new THREE.DirectionalLight(0xfff1c4,2.5);sun.position.set(-180,220,-100);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;scene.add(sun);scene.userData.sun=sun;
+ world();playerCreate();trafficCreate();npcCreate();policeCreate();weatherCreate();missionCreate();
+ clock=new THREE.Clock();bind();$('#loadBar').style.width='100%';setTimeout(()=>$('#loading').classList.add('hidden'),350);animate();
+}
+function world(){
+ box(520,.8,520,mat(0x263027),0,-.4,0);
+ const rm=mat(0x1a1d1d,.9),lm=new THREE.MeshBasicMaterial({color:0xd1b96a});
+ for(let p=-240;p<=240;p+=52){box(10,.05,520,rm,p,.01,0);box(520,.05,10,rm,0,.01,p);for(let q=-238;q<238;q+=18){box(.18,.06,5,lm,p,.035,q);box(5,.06,.18,lm,q,.035,p)}}
+ for(let gx=-208;gx<208;gx+=52)for(let gz=-208;gz<208;gz+=52){let cx=gx+26,cz=gz+26;if(Math.abs(cx)<45&&Math.abs(cz)<45||Math.random()<.08)continue;block(cx,cz)}
+ box(62,1.5,62,mat(0x4b5558),0,.75,0);box(22,72,22,mat(0x384954,.45,.25),0,36,0);box(16,2,16,mat(0x91d4e2,.25,.4),0,73,0);colliders.push({x:0,z:0,w:32,d:32});
+ box(72,1.5,72,mat(0xb49a75),-176,.75,-176);box(35,4,35,mat(0x1c2227),-176,2,-176);colliders.push({x:-176,z:-176,w:38,d:38});
+ for(let i=-220;i<=220;i+=52){lamp(i+2,i+26);lamp(i+26,i+2)}
+ const spots=[[-124,-78,'Neon Garage',0x222b36,'garage'],[130,-130,'Coastal Diner',0xe3a76c,'diner'],[78,78,'Rocket Market',0x44a6c7,'shop'],[-78,130,'Vanta Club',0xb2477e,'club'],[130,26,'City Motel',0x75b58b,'motel']];
+ spots.forEach(s=>{box(15,8,12,mat(s[3]),s[0],4,s[1]);box(16,1,13,mat(0xe6e6dc),s[0],8.5,s[1]);box(9,2,.3,mat(s[3]),s[0],6.5,s[1]+6.2);shops.push({pos:new THREE.Vector3(s[0],1,s[1]+8),name:s[2],type:s[4]})});
+}
+function block(cx,cz){
+ if(Math.random()<.12){box(38,.08,38,mat(0x35513b),cx,.05,cz);for(let i=0;i<5;i++)tree(cx+(Math.random()-.5)*28,cz+(Math.random()-.5)*28);return}
+ const district=cx>55?'neon':cx<-55?'coastal':'downtown',count=1+Math.floor(Math.random()*3),sp=36/count;
+ for(let i=0;i<count;i++){let w=sp-(3+Math.random()*5),d=29-(count>2?4:0),x=cx+(i-(count-1)/2)*sp,z=cz+(Math.random()-.5)*5,h=district==='downtown'?38+Math.random()*70:district==='neon'?18+Math.random()*38:10+Math.random()*24,pal=district==='neon'?[0x232539,0x293447,0x34313d]:district==='coastal'?[0xd2c4a5,0xb9a887,0x8fa8a3]:[0x6d7478,0x515d65,0x3d464e];building(x,z,w,h,d,mat(pal[Math.floor(Math.random()*pal.length)],.82,.12),district)}
+ if(Math.random()<.55)tree(cx+(Math.random()<.5?-16:16),cz+(Math.random()<.5?-16:16));
+}
+function building(x,z,w,h,d,m,district){box(w,h,d,m,x,h/2,z);colliders.push({x,z,w:w/2+1,d:d/2+1});const wm=new THREE.MeshBasicMaterial({color:district==='downtown'?0xffcc72:district==='neon'?0x66d7ff:0x93bdd2});for(let y=4;y<h-2;y+=5)for(let side=-1;side<=1;side+=2){if(Math.random()<.25)continue;const p=new THREE.Mesh(new THREE.PlaneGeometry(w*.72,1.35),wm);p.position.set(x,y,z+side*(d/2+.02));if(side<0)p.rotation.y=Math.PI;scene.add(p)}if(h>45)box(w*.7,1.2,d*.7,mat(0x23292c),x,h+.6,z)}
+function tree(x,z){box(.6,4,.6,mat(0x60442e),x,2,z);const c=new THREE.Mesh(new THREE.IcosahedronGeometry(2.5,1),mat(0x3f7048,.95));c.position.set(x,5,z);c.castShadow=true;scene.add(c)}
+function lamp(x,z){box(.18,6,.18,mat(0x252b2e),x,3,z);const light=new THREE.PointLight(0xffd69a,.9,18);light.position.set(x,5.7,z);scene.add(light);box(.65,.14,.65,mat(0xffd69a,.4,.1),x,5.8,z)}
+function playerCreate(){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1.45,5,8),mat(0xe8edf0,.65));body.position.y=1.8;body.castShadow=true;g.add(body);const pants=new THREE.Mesh(new THREE.CapsuleGeometry(.5,.8,4,8),mat(0x263847));pants.position.y=.65;g.add(pants);const head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,8),mat(0xb98260));head.position.y=3.05;g.add(head);g.position.set(10,0,18);scene.add(g);player=g}
+function carCreate(c=0xb22d2d,police=false){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(3.8,1.05,7),mat(c,.38,.42));body.position.y=1.15;body.castShadow=true;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(3.2,.95,3.5),mat(police?0xdedede:0x203744,.25,.35));cabin.position.set(0,2.05,.2);g.add(cabin);g.userData={speed:0,heading:0,wheels:[]};[[-1.9,-1.9],[1.9,-1.9],[-1.9,2],[1.9,2]].forEach(p=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.45,12),mat(0x111213,.5));w.rotation.z=Math.PI/2;w.position.set(p[0],.72,p[1]);g.add(w);g.userData.wheels.push(w)});return g}
+function trafficCreate(){for(let i=0;i<22;i++){const h=Math.random()<.5,c=carCreate([0x3580a8,0xe3e2dc,0xb84d3e,0x30343a,0xe1af3b][i%5]),lane=(Math.floor(Math.random()*2)*2-1)*7.5;c.position.set(h?(Math.random()<.5?-250:250):lane,0,h?lane:(Math.random()<.5?-250:250));c.userData.axis=h?'x':'z';c.userData.dir=h?(c.position.x<0?1:-1):(c.position.z<0?1:-1);scene.add(c);traffic.push(c);cars.push(c)}}
+function npcCreate(){const names=['Tourista','Operário','Skater','Corredor','Fotógrafo','Motorista','VIP','Estudante','Entregador','Ciclista','Policial','Chef','Artista','Médico','Segurança','DJ'];for(let i=0;i<42;i++){const g=new THREE.Group(),shirt=new THREE.Mesh(new THREE.CapsuleGeometry(.38,1.15,4,8),mat([0xe8e6df,0x39809b,0xd1a44b,0x8f4f62,0x3b5c4b,0x9f6a50][i%6]));shirt.position.y=1.45;g.add(shirt);const head=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),mat([0xd79b72,0x7d4b32,0xbd8b66,0xe1c39f][i%4]));head.position.y=2.55;g.add(head);g.position.set((Math.random()-.5)*390,0,(Math.random()-.5)*390);g.userData={dir:Math.random()*Math.PI*2,spd:.7+Math.random()*1.1,name:names[i%names.length],panic:false};scene.add(g);npcs.push(g)}}
+function policeCreate(){for(let i=0;i<3;i++){const p=carCreate(0xf1f1ea,true);p.position.set((i-1)*18,0,-20-i*10);scene.add(p);police.push(p);cars.push(p)}}
+function weatherCreate(){const geo=new THREE.BufferGeometry(),v=[];for(let i=0;i<900;i++)v.push((Math.random()-.5)*150,Math.random()*70,(Math.random()-.5)*150);geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));weatherCreate.rain=new THREE.Points(geo,new THREE.PointsMaterial({color:0xbadfff,size:.08,transparent:true,opacity:.7}));weatherCreate.rain.visible=false;scene.add(weatherCreate.rain)}
+const missions=[['Primeira volta','Dirija até o porto',[-176,-176],900],['Entrega expressa','Leve o pacote ao Downtown',[0,0],1200],['Corrida Neon','Chegue ao ponto azul',[130,-130],1500],['Rua perigosa','Cause caos no centro',[52,52],1800],['Fuga de confiança','Perca a polícia',[-220,180],2200],['O circuito','Vá ao bairro leste',[180,-180],2000],['Noivas da noite','Encontre a boate',[-78,130],2500],['Carga pesada','Leve carga ao mercado',[78,78],2800],['Último suspiro','Vá ao motel',[130,26],3200],['Donos da cidade','Retorne à torre central',[0,0],5000]];
+let marker;
+function missionCreate(){const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.45,8,32),new THREE.MeshBasicMaterial({color:0xffc52b}));ring.rotation.x=Math.PI/2;scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.15,3,18,18,1,true),new THREE.MeshBasicMaterial({color:0xffc52b,transparent:true,opacity:.2,side:THREE.DoubleSide}));scene.add(beam);marker={ring,beam};missionMarker()}
+function missionMarker(){if(state.mission>=missions.length){marker.ring.visible=false;marker.beam.visible=false;$('#missionTitle').textContent='Cidade conquistada';$('#missionObjective').textContent='Todas as missões concluídas';return}const m=missions[state.mission];marker.ring.position.set(m[2][0],.7,m[2][1]);marker.beam.position.set(m[2][0],9,m[2][1]);$('#missionTitle').textContent=m[0];$('#missionObjective').textContent=m[1];$('#missionName').textContent='MISSÃO '+(state.mission+1)+' / '+missions.length}
+function bind(){addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape')togglePause();if(e.code==='KeyE')interact();if(e.code==='KeyM')toggleWeather()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('mousemove',e=>{if(!paused&&started&&document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=Math.max(.12,Math.min(.9,pitch-e.movementY*.002))}});renderer.domElement.onclick=()=>{if(started&&!paused)renderer.domElement.requestPointerLock?.()};$('#newGame').onclick=()=>start(false);$('#continueGame').onclick=()=>start(true);$('#settings').onclick=openSettings}
+function start(load){if(load){try{const d=JSON.parse(localStorage.getItem(saveKey));if(d)Object.assign(state,d)}catch(e){toast('Não foi possível carregar')}}$('#menu').classList.add('hidden');$('#hud').classList.remove('hidden');paused=false;started=true;save();missionMarker();toast(load?'Jogo carregado':'Bem-vindo a Grand City')}
+function save(){localStorage.setItem(saveKey,JSON.stringify(state))}
+function openSettings(){paused=true;$('#modal').innerHTML=`<div class="panel"><div class="panelHead"><h2>Configurações</h2><button class="close" id="close">×</button></div><div class="panelBody"><div class="row"><span>Qualidade de sombras</span><select id="quality"><option value="high">Alta</option><option value="low">Rápida</option></select></div><div class="row"><span>Controles</span><span>WASD · Shift · E · M · ESC</span></div></div></div>`;$('#modal').classList.remove('hidden');$('#close').onclick=()=>{renderer.shadowMap.enabled=$('#quality').value==='high';$('#modal').classList.add('hidden');paused=false}}
+function togglePause(){if(!started)return;if(!$('#modal').classList.contains('hidden')){$('#modal').classList.add('hidden');paused=false;return}$('#modal').innerHTML=`<div class="panel"><div class="panelHead"><h2>Pausa</h2><button class="close" id="close">×</button></div><div class="panelBody"><button class="menuBtn" id="resume">Retomar</button><button class="menuBtn" id="garage">Garagem</button><button class="menuBtn" id="missions">Missões</button><button class="menuBtn" id="save">Salvar progresso</button></div></div>`;$('#modal').classList.remove('hidden');paused=true;$('#close').onclick=resume;$('#resume').onclick=resume;$('#save').onclick=()=>{save();toast('Progresso salvo')};$('#garage').onclick=openGarage;$('#missions').onclick=openMissions}
+function resume(){paused=false;$('#modal').classList.add('hidden');renderer.domElement.requestPointerLock?.()}
+function openGarage(){const vehicles=[['Commuter',800,'Sedan'],['Vortex',1500,'Esportivo'],['Raptor',2600,'SUV'],['Phantom',4200,'Coupé'],['Titan',5200,'Super SUV'],['Comet',6500,'Superesportivo'],['Tide',7800,'Conversível'],['Apex',9500,'Hipercarro']];$('#modal').innerHTML=`<div class="panel"><div class="panelHead"><h2>Garagem</h2><button class="close" id="close">×</button></div><div class="panelBody"><div class="cards">${vehicles.map(v=>`<div class="card"><b>${v[0]}</b><br>$${v[1].toLocaleString()} · ${v[2]}<button data-v="${v[0]}" data-price="${v[1]}">${state.owned.includes(v[0])?'Usar':'Comprar'}</button></div>`).join('')}</div></div></div>`;$('#close').onclick=togglePause;$('#modal').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const name=b.dataset.v,price=+b.dataset.price;if(!state.owned.includes(name)){if(state.money<price){toast('Dinheiro insuficiente');return}state.money-=price;state.owned.push(name)}if(currentCar)exitCar();const c=carCreate([0x3680a8,0xd5d7d4,0x7c3c32,0x111111,0xe3b43c,0xd64242,0x2fb6b1,0x9e2a4f][state.owned.indexOf(name)%8]);c.position.copy(player.position);scene.add(c);cars.push(c);enterCar(c);togglePause();save()})}
+function openMissions(){$('#modal').innerHTML=`<div class="panel"><div class="panelHead"><h2>Contratos</h2><button class="close" id="close">×</button></div><div class="panelBody">${missions.map((m,i)=>`<div class="row"><b>${i+1}. ${m[0]}</b><span>${i<state.mission?'Concluída':i===state.mission?'Ativa':'Bloqueada'}</span></div>`).join('')}</div></div>`;$('#close').onclick=togglePause}
+function interact(){if(!started||paused)return;if(currentCar){exitCar();return}let found=null;cars.forEach(c=>{if(c.position.distanceTo(player.position)<6)found=c});if(found){enterCar(found);return}shops.forEach(s=>{if(s.pos.distanceTo(player.position)<8){if(s.type==='garage')openGarage();else if(s.type==='shop'){state.money+=200;save();toast(s.name+' — $200 arrecadados')}else toast(s.name+' — aberto')}})}
+function enterCar(c){currentCar=c;c.add(player);player.position.set(0,0,0);player.visible=false;toast('Veículo equipado')}function exitCar(){scene.add(player);player.position.copy(currentCar.position).add(new THREE.Vector3(4,0,0));player.visible=true;currentCar=null;toast('A pé')}
+function canMove(x,z){if(Math.abs(x)>245||Math.abs(z)>245)return false;for(const c of colliders)if(Math.abs(x-c.x)<c.w&&Math.abs(z-c.z)<c.d)return false;return true}
+function updatePlayer(dt){if(!started||paused)return;if(currentCar){updateCar(dt);return}let f=0,s=0;if(keys.KeyW)f++;if(keys.KeyS)f--;if(keys.KeyA)s--;if(keys.KeyD)s++;let len=Math.hypot(f,s);if(len){f/=len;s/=len;const cf=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),cr=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),dir=cf.multiplyScalar(f).add(cr.multiplyScalar(s)).normalize(),speed=keys.ShiftLeft||keys.ShiftRight?10:5.8,nx=player.position.x+dir.x*speed*dt,nz=player.position.z+dir.z*speed*dt;if(canMove(nx,player.position.z))player.position.x=nx;if(canMove(player.position.x,nz))player.position.z=nz;player.rotation.y=Math.atan2(dir.x,dir.z)}npcs.forEach(n=>{if(n.position.distanceTo(player.position)<3)n.userData.dir=Math.atan2(n.position.z-player.position.z,n.position.x-player.position.x)})}
+function updateCar(dt){let throttle=0;if(keys.KeyW)throttle=1;if(keys.KeyS)throttle=-1;let speed=currentCar.userData.speed||0;speed+=throttle*18*dt;speed*=Math.pow(.985,dt*60);speed=Math.max(-10,Math.min(27,speed));if(keys.KeyA)speed&&(currentCar.userData.heading-=.018*speed/27);if(keys.KeyD)speed&&(currentCar.userData.heading+=.018*speed/27);const dx=-Math.sin(currentCar.userData.heading)*speed*dt,dz=-Math.cos(currentCar.userData.heading)*speed*dt,nx=currentCar.position.x+dx,nz=currentCar.position.z+dz;if(canMove(nx,nz)){currentCar.position.x=nx;currentCar.position.z=nz}else speed*=-.18;currentCar.rotation.y=currentCar.userData.heading;currentCar.userData.speed=speed;if(Math.abs(speed)>18)state.wanted=Math.max(state.wanted,1);traffic.forEach(t=>{if(t.position.distanceTo(currentCar.position)<4.5&&Math.abs(speed)>8){state.wanted=Math.min(5,state.wanted+1);toast('Ação criminal detectada')}})}
+function updateTraffic(dt){traffic.forEach(c=>{if(c.userData.axis==='x'){c.position.x+=c.userData.dir*7*dt;c.rotation.y=c.userData.dir>0?Math.PI/2:-Math.PI/2;if(Math.abs(c.position.x)>260)c.position.x=-c.userData.dir*260}else{c.position.z+=c.userData.dir*7*dt;c.rotation.y=c.userData.dir>0?0:Math.PI;if(Math.abs(c.position.z)>260)c.position.z=-c.userData.dir*260}})}
+function updateNpc(dt){npcs.forEach(n=>{n.position.x+=Math.sin(n.userData.dir)*n.userData.spd*dt;n.position.z+=Math.cos(n.userData.dir)*n.userData.spd*dt;n.rotation.y=n.userData.dir;if(Math.abs(n.position.x)>245||Math.abs(n.position.z)>245||Math.random()<.0008)n.userData.dir+=Math.PI*(.6+Math.random()*.8)})}
+function updatePolice(dt){if(state.wanted<=0||paused)return;const target=currentCar||player;police.forEach(p=>{const dx=target.position.x-p.position.x,dz=target.position.z-p.position.z,dist=Math.hypot(dx,dz);p.rotation.y=Math.atan2(-dx,-dz);if(dist>8){p.position.x+=dx/dist*(5+state.wanted*.8)*dt;p.position.z+=dz/dist*(5+state.wanted*.8)*dt}});if(police.some(p=>p.position.distanceTo(target.position)<5))state.wanted=Math.max(state.wanted-.08*dt,0)}
+function updateMission(){if(state.mission>=missions.length)return;const m=missions[state.mission],target=new THREE.Vector3(m[2][0],0,m[2][1]),actor=currentCar||player;if(actor.position.distanceTo(target)<10){state.money+=m[3];state.mission++;save();toast('Missão concluída · +$'+m[3].toLocaleString());missionMarker()}}
+function updateCamera(dt){if(!started)return;const target=currentCar?currentCar.position:player.position,dist=currentCar?11:7.5,offset=new THREE.Vector3(Math.sin(yaw)*dist*Math.cos(pitch),5+Math.sin(pitch)*dist,Math.cos(yaw)*dist*Math.cos(pitch)),desired=target.clone().add(offset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,target.y+(currentCar?1.5:2),target.z)}
+function updateWorld(){state.day+=.000015;if(state.day>1)state.day=0;const alt=Math.sin(state.day*Math.PI*2),night=THREE.MathUtils.smoothstep(-.12,.22,alt),sky=night<.4?new THREE.Color(0x07111d):new THREE.Color().setHSL(.58,.42,.55+alt*.12);scene.background.copy(sky);scene.fog.color.copy(sky);scene.userData.sun.position.set(Math.cos(state.day*Math.PI*2)*220,Math.max(20,alt*220),Math.sin(state.day*Math.PI*2)*180);scene.userData.sun.intensity=.25+night*2.5;const h=Math.floor(state.day*24),m=Math.floor((state.day*24-h)*60);$('#clock').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');const pos=currentCar?currentCar.position:player.position;$('#district').textContent=pos.x<-70?'PORTO VELHO':pos.x>70?'NEON DISTRICT':pos.z>70?'JARDINS':'DOWNTOWN';$('#money').textContent='$ '+Math.floor(state.money).toLocaleString();let stars='';for(let i=1;i<=5;i++)stars+=i<=state.wanted?'★':'☆';$('#wanted').innerHTML='<span>'+stars+'</span>';const rain=weatherCreate.rain;if(rain.visible){rain.position.copy(camera.position);const a=rain.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=.9;if(a[i]<0)a[i]=70}rain.geometry.attributes.position.needsUpdate=true}}
+function updatePrompt(){let text='',actor=currentCar||player;if(currentCar)text='<span class="key">E</span>Sair do veículo';else{let found=false;cars.forEach(c=>{if(c.position.distanceTo(actor.position)<6)found=true});if(found)text='<span class="key">E</span>Entrar no veículo';shops.forEach(s=>{if(s.pos.distanceTo(actor.position)<8)text='<span class="key">E</span>'+s.name})}$('#prompt').innerHTML=text;$('#prompt').classList.toggle('hidden',!text||paused)}
+function updateMap(){const c=$('#map'),ctx=c.getContext('2d'),scale=c.width/520,actor=currentCar||player;ctx.fillStyle='#182127';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#40505a';ctx.lineWidth=7;for(let p=-240;p<=240;p+=52){ctx.beginPath();ctx.moveTo((p+260)*scale,0);ctx.lineTo((p+260)*scale,c.height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,(p+260)*scale);ctx.lineTo(c.width,(p+260)*scale);ctx.stroke()}if(state.mission<missions.length){const m=missions[state.mission];ctx.fillStyle='#ffc52b';ctx.beginPath();ctx.arc((m[2][0]+260)*scale,(m[2][1]+260)*scale,5,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#71e7ff';ctx.save();ctx.translate((actor.position.x+260)*scale,(actor.position.z+260)*scale);ctx.rotate(actor===player?player.rotation.y:currentCar?.rotation.y||0);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,7);ctx.lineTo(-5,7);ctx.closePath();ctx.fill();ctx.restore()}
+function toggleWeather(){const rain=weatherCreate.rain;rain.visible=!rain.visible;toast(rain.visible?'Chuva ativada':'Clima limpo')}function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock?.getDelta?.()||.016,.05);if(started&&!paused){updatePlayer(dt);updateTraffic(dt);updateNpc(dt);updatePolice(dt);updateMission();updatePrompt()}updateCamera(dt);updateWorld();updateMap();if(marker)marker.ring.rotation.z+=dt*.8;renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});init();
+</script></body></html>
